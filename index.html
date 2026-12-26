@@ -35,34 +35,47 @@ button.go{background:linear-gradient(#a4e84a,var(--green));font-size:23px;paddin
 button.go:active{box-shadow:inset 0 4px 0 var(--greenD)}
 button.plain{background:none;border:0;box-shadow:none;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;padding:0 10px}
 :is(button,input):focus-visible{outline:4px solid var(--blue);outline-offset:3px}
-.panel,.sheet{background:var(--paper);border:4px solid var(--ink);border-radius:22px}
 
 #home{display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:clamp(18px,4vh,44px) clamp(16px,5vw,72px)}
 #logo{width:min(560px,100%);display:block;overflow:visible}
 #logo text{font:400 122px var(--disp);text-anchor:middle;fill:#fff;stroke:var(--ink);stroke-width:18px;paint-order:stroke;stroke-linejoin:round}
-.panel{padding:20px;width:min(480px,100%)}
-#pitch{font:800 18px/1.32 var(--ui);margin-bottom:16px;text-wrap:pretty}
-.drop{display:flex;align-items:center;gap:16px;padding:16px;border-radius:15px;border:3px solid var(--ink);background:linear-gradient(#a4e84a,var(--green));box-shadow:inset 0 -7px 0 var(--greenD);cursor:pointer;position:relative}
-.drop:hover{filter:brightness(1.05)}.drop.over{outline:4px solid var(--blue)}
-.drop:focus-within{outline:4px solid var(--blue);outline-offset:3px}
-.drop svg{flex:none;width:56px;height:56px}
-.drop b{display:block;font:400 23px/1.1 var(--disp);margin-bottom:3px}.drop span{font-size:15px;font-weight:800}
+/* Boxes around the game: plain white cards, one green, no outlines. */
+.screen{--t:#14212b;--m:#566673;--l:#dbe3e8;--soft:#f2f6f8;--g:#2c8a18;color:var(--t);font-weight:600}
+.panel,.sheet,.res{background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(10,30,45,.12),0 24px 60px rgba(10,30,45,.26)}
+.screen h2{font:900 clamp(25px,3vw,32px)/1.15 var(--ui);letter-spacing:-.02em}
+.screen button{font:800 16px/1 var(--ui);border:0;border-radius:14px;padding:0 20px;min-height:50px;background:var(--soft);color:var(--t);box-shadow:none;transition:background .12s,filter .12s}
+.screen button:hover{filter:brightness(.96)}.screen button:active{filter:brightness(.9)}
+.screen button.go{background:var(--g);color:#fff;font-size:17px;padding:0 26px;min-height:54px}
+.screen button.x{background:#0f1419;display:inline-flex;align-items:center;justify-content:center;gap:10px}.screen button.x:hover{filter:none;background:#2a3138}
+.screen button.plain{background:none;color:var(--m);text-decoration:none;padding:0 12px}.screen button.plain:hover{color:var(--t);filter:none;background:var(--soft)}
+.screen :is(button,input):focus-visible{outline:3px solid #6fb7f2;outline-offset:2px}
+.screen input:not([type=file]){font:700 17px var(--ui);padding:0 14px;height:50px;border:1.5px solid var(--l);border-radius:14px;width:100%;background:#fff;color:var(--t)}
+.screen input::placeholder{color:#7a8894}
+.panel{padding:24px;width:min(440px,100%)}
+#pitch{font:900 23px/1.22 var(--ui);letter-spacing:-.015em;text-wrap:balance}
+#pitch img{width:44px;height:44px;border-radius:50%;float:left;margin:4px 12px 0 0}
+#me{display:flex;align-items:end;gap:12px;margin:18px 0 12px}
+#face{flex:none;width:50px;height:50px;border-radius:50%;background:#e4edf2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cg fill='%239fb2bf'%3E%3Ccircle cx='25' cy='20' r='8'/%3E%3Cpath d='M9 43a16 14 0 0 1 32 0z'/%3E%3C/g%3E%3C/svg%3E") center/cover}
+.who{flex:1;min-width:0;font-size:14px;font-weight:800;color:var(--m);display:grid;gap:6px}#meName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop{display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:16px;background:#eff8ea;border:2px dashed #83bd70;cursor:pointer;position:relative;transition:background .12s}
+.drop:hover,.drop.over{background:#e1f2d9;border-color:var(--g)}
+.drop:focus-within{outline:3px solid #6fb7f2;outline-offset:2px}
+.drop svg{flex:none;width:42px;height:42px}
+.drop b{display:block;font:900 18px/1.2 var(--ui);color:#1f6a10}.drop span{font-size:14px;color:#47603f}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
-.small{font-size:14px;margin-top:12px}
+.small{font-size:13px;line-height:1.45;margin-top:12px;color:var(--m)}
 .err{font-weight:800;color:#b3140f}.err:not(:empty){margin-top:10px}
-#demo{width:100%;margin-top:4px}#demo.go{margin-top:14px}
+#demo{width:100%;margin-top:10px}#demo:not(.go){background:var(--soft);color:var(--t)}
 
-#check,#over,#pause{background:rgba(24,60,84,.72);display:grid;place-items:safe center;padding:20px 16px}
-.sheet{padding:clamp(16px,2.6vw,28px);width:min(1060px,100%);display:grid;gap:22px 30px;grid-template-columns:minmax(0,1.35fr) minmax(270px,1fr);align-items:start}
-.shotbox{background:var(--dirt);border:3px solid var(--ink);border-radius:14px;padding:9px;display:grid;place-items:center}
-#shot{max-width:100%;max-height:min(58vh,560px);border-radius:6px;cursor:crosshair;touch-action:none;display:block}
-.sheet p{margin-top:8px}
-#mini{width:100%;height:96px;display:block;border-radius:12px;border:3px solid var(--ink);margin-top:14px}
-#facts{font-weight:800;min-height:2.8em}
+#check,#over,#pause{background:rgba(12,32,46,.62);display:grid;place-items:safe center;padding:20px 16px}
+.sheet{padding:clamp(18px,2.6vw,30px);width:min(1020px,100%);display:grid;gap:22px 32px;grid-template-columns:minmax(0,1.35fr) minmax(270px,1fr);align-items:start}
+.shotbox{background:var(--soft);border-radius:16px;padding:12px;display:grid;place-items:center}
+#shot{max-width:100%;max-height:min(58vh,560px);border-radius:8px;cursor:crosshair;touch-action:none;display:block}
+.sheet p{margin-top:8px;color:var(--m)}
+#mini{width:100%;height:96px;display:block;border-radius:14px;margin-top:16px}
+.sheet #facts{font-weight:800;color:var(--t);min-height:2.8em}
 .fields{display:grid;gap:12px;margin-top:12px}
-.fields label{font-size:14px;font-weight:800;display:grid;gap:5px}
-.fields input{font:800 17px var(--ui);padding:0 14px;height:50px;border:3px solid var(--ink);border-radius:12px;width:100%;background:#fff;color:var(--ink)}
-.fields input::placeholder{color:#7d6d62}
+.fields label{font-size:14px;font-weight:800;color:var(--m);display:grid;gap:6px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
 
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff}
@@ -87,22 +100,17 @@ transform-origin:50% 100%;transition:transform .07s}
 #boost.ready{filter:none}#boost.on{transform:scale(.92);filter:brightness(1.15)}
 #keys{position:absolute;bottom:158px;left:0;right:0;text-align:center;font:400 18px var(--disp);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;animation:gone .5s 7s both}
 @keyframes gone{to{opacity:0}}
-#pause .panel{text-align:center;display:grid;gap:12px;width:min(320px,100%)}
+#pause .panel{text-align:center;display:grid;gap:10px;width:min(320px,100%)}#pause h2{margin-bottom:6px}
 
-.res{width:min(820px,100%);text-align:center}.res h2{color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
-#card{max-width:100%;max-height:60vh;display:block;margin:16px auto 0;border:4px solid var(--ink);border-radius:20px}
-button.x{background:linear-gradient(#3a3a3d,#0c0c0d);color:#fff;box-shadow:inset 0 -6px 0 #000;display:inline-flex;align-items:center;justify-content:center;gap:10px}button.x:active{box-shadow:inset 0 4px 0 #000}
-#me{display:flex;align-items:center;gap:12px;margin:14px 0}#face{flex:none;width:62px;height:62px;border-radius:50%;border:3px solid var(--ink);background:#bfe9fb center/cover}
-.who{flex:1;min-width:0;font-size:14px;font-weight:800;display:grid;gap:4px}#meName{overflow:hidden;text-overflow:ellipsis}
-#handle{font:800 17px var(--ui);padding:0 14px;height:44px;border:3px solid var(--ink);border-radius:12px;width:100%;background:#fff;color:var(--ink)}
-#pitch img{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);float:left;margin-right:10px}
-.res .acts{justify-content:center}.res .plain{color:#fff}
-#overMsg{min-height:1.4em;margin-top:12px;font-weight:800;color:#fff;overflow-wrap:anywhere}
+.res{width:min(760px,100%);text-align:center;padding:clamp(16px,2.4vw,26px)}
+#card{max-width:100%;max-height:56vh;display:block;margin:16px auto 0;border-radius:18px;box-shadow:0 0 0 1px var(--l)}
+.res .acts{justify-content:center}
+#overMsg{min-height:1.4em;margin-top:12px;font-size:14px;font-weight:700;color:var(--m);overflow-wrap:anywhere}#overMsg a{color:#1467b3}
 
 @media (max-width:760px){
   .sheet{grid-template-columns:minmax(0,1fr);gap:14px}#shot{max-height:27vh}#mini{height:70px;margin-top:12px}#facts{min-height:0}
   .fields{grid-template-columns:1fr 1fr;align-items:end}
-  #check .acts{position:sticky;bottom:-20px;background:var(--paper);padding:10px 0;margin-top:8px}#check .plain{flex:1}
+  #check .acts{position:sticky;bottom:-20px;background:#fff;padding:10px 0;margin-top:8px}#check .plain{flex:1}
   .acts .go{flex:1 1 100%}
 }
 @media (max-width:620px) and (orientation:portrait){#mapchip{left:14px;right:14px;top:104px}#keys{right:130px;left:14px}#toast{top:27%}}
@@ -120,15 +128,15 @@ button.x{background:linear-gradient(#3a3a3d,#0c0c0d);color:#fff;box-shadow:inset
     <g aria-hidden="true"><text transform="translate(58 208) rotate(-13)">F</text><text transform="translate(138 186) rotate(-17)">L</text><text transform="translate(222 158) rotate(-20)">O</text><text transform="translate(316 122) rotate(-10)">P</text><text transform="translate(434 134) rotate(20)">E</text><text transform="translate(516 176) rotate(25)">R</text><text transform="translate(596 212) rotate(17)">A</text></g>
   </svg>
   <div class="panel">
-    <h1 id="pitch" style="font-family:inherit">Your impressions graph is now a road. Try to survive your own posting history.</h1>
-    <label id="me"><span id="face"></span><span class="who"><span id="meName">Your X @ (puts your name and photo on the card)</span><input id="handle" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@you"></span></label>
+    <h1 id="pitch" style="font-family:inherit">Drive your X impressions graph. Try to survive it.</h1>
+    <label id="me"><span id="face"></span><span class="who"><span id="meName">Your X handle (optional)</span><input id="handle" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@you"></span></label>
     <label class="drop" id="drop">
       <svg viewBox="0 0 54 54" aria-hidden="true"><rect x="2.5" y="2.5" width="49" height="49" rx="10" fill="#a9e6fc" stroke="#2b1a10" stroke-width="3"/><path d="M4 41l12-9 8 4 9-21 6 13 11-3v19a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#8a5e3b"/><path d="M4 41l12-9 8 4 9-21 6 13 11-3" fill="none" stroke="#3f9a1b" stroke-width="5" stroke-linejoin="round"/></svg>
       <div><b>Add your graph screenshot</b><span id="how">Drop it here, choose a file or press Ctrl+V</span></div>
       <input type="file" id="file" accept="image/*">
     </label>
     <p id="homeMsg" class="err" role="alert"></p>
-    <p class="small">Find it on X under Analytics. Your screenshot stays on your device. Your @ is looked up through fxtwitter.com.</p>
+    <p class="small">Find it on X under Analytics. Your screenshot stays on your device. Your handle is sent to public lookup sites (FxTwitter, vxTwitter, unavatar) to get your name and photo.</p>
     <button id="demo" class="plain">Or drive a sample graph</button>
   </div>
 </main>
@@ -168,7 +176,7 @@ button.x{background:linear-gradient(#3a3a3d,#0c0c0d);color:#fff;box-shadow:inset
   <div class="res">
     <h2 id="verdict"></h2>
     <img id="card" alt="Your result card">
-    <div class="acts"><button id="post" class="go x"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2h3.4l-7.4 8.5L23 22h-6.8l-5.300-7-6.100 7H1.300l7.900-9.100L1 2h7l4.800 6.400zM17 20h1.900L7 3.900H5z" fill="#fff"/></svg>Post on X</button><button id="again" class="go">Try again</button><button id="save">Save card</button><button id="link">Copy challenge link</button><button id="newshot" class="plain">New graph</button></div>
+    <div class="acts"><button id="post" class="go x"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2h3.4l-7.4 8.5L23 22h-6.8l-5.300-7-6.100 7H1.300l7.900-9.100L1 2h7l4.800 6.400zM17 20h1.900L7 3.900H5z" fill="#fff"/></svg>Post on X</button><button id="again" class="go">Try again</button><button id="save">Save image</button><button id="link">Copy link</button><button id="newshot" class="plain">New graph</button></div>
     <p id="overMsg" role="status"></p>
   </div>
 </section>
@@ -485,10 +493,10 @@ const hash=n=>{const v=Math.sin(n*127.1+3.7)*43758.5453;return v-Math.floor(v)};
 // Small repeated things are painted once and stamped: hundreds of separate shapes per frame are slow on laptop graphics.
 const STAMPS={};
 function stamp(c,key,x,y,w,h,k,paint){let s=STAMPS[key];if(!s){s=STAMPS[key]=document.createElement('canvas');s.width=w*2;s.height=h*2;const q=s.getContext('2d');q.scale(2,2);q.translate(w/2,h/2);paint(q)}c.drawImage(s,x-w*k/2,y-h*k/2,w*k,h*k)}
-function scenery(c,w,h,off,m){
+function scenery(c,w,h,off,m,clouds=6){
   const P=mixPal(m),s=h/760,sk=c.createLinearGradient(0,0,0,h*.75);sk.addColorStop(0,P[0]);sk.addColorStop(1,P[1]);c.fillStyle=sk;c.fillRect(0,0,w,h);
   const X=w*.8,Y=h*.24,r=48*s;c.fillStyle=P[2];for(const[k,a]of[[2.1,.18],[1.5,.28],[1,1]]){c.globalAlpha=a;c.beginPath();c.arc(X,Y,r*k,0,7);c.fill()}
-  const span=w+500*s;for(let i=0;i<6;i++){const x=((i*431*s-off*(.03+i%3*.012))%span+span)%span-250*s,y=h*(.13+i*37%23/100),k=(.75+i%3*.3)*s;
+  const span=w+500*s;for(let i=0;i<clouds;i++){const x=((i*431*s-off*(.03+i%3*.012))%span+span)%span-250*s,y=h*(.13+i*37%23/100),k=(.75+i%3*.3)*s;
     stamp(c,'cloud',x,y,180,120,k,q=>{for(const[dy,a]of[[7,.35],[0,.92]]){q.globalAlpha=a;q.fillStyle='#fff';q.beginPath();for(const[a1,b1,r1]of[[-48,4,22],[-18,-12,32],[20,-6,27],[50,6,19]]){q.moveTo(a1+r1,b1+dy);q.arc(a1,b1+dy,r1,0,7)}q.rect(-48,4+dy,98,21);q.fill()}})}
   c.globalAlpha=1;
   // sun rays, far mountains and birds
@@ -661,22 +669,24 @@ function pause(on){if(state!==(on?'run':'paused'))return;state=on?'paused':'run'
 
 /* ================= X profile =================
    Only the typed @ is sent, to a public lookup service. No login, no key. */
-const PEOPLE=new Map(),photo=u=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u});
+const PEOPLE=new Map(),photo=u=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);setTimeout(()=>ok(null),8000);i.src=u});
 function person(at){
   if(!at)return Promise.resolve(null);const k=at.toLowerCase();
   if(!PEOPLE.has(k))PEOPLE.set(k,(async()=>{
     const ask=async(u,pick)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const q=await fetch(u+at,{signal:c.signal});return q.ok?pick(await q.json()):null}catch{return null}finally{clearTimeout(t)}};
-    const d=await ask('https://api.fxtwitter.com/',j=>j.user&&{name:j.user.name,at:j.user.screen_name,pic:j.user.avatar_url})||await ask('https://api.vxtwitter.com/',j=>j.screen_name&&{name:j.name,at:j.screen_name,pic:j.profile_image_url});
-    if(!d){PEOPLE.delete(k);return null}
-    const pic=/^https:\/\/pbs\.twimg\.com\//.test(d.pic||'')?d.pic:'';
-    return{name:String(d.name||at).slice(0,50),at:cleanHandle(d.at)||at,img:pic?await photo(pic.replace(/_normal(?=\.\w+$)/,'_400x400'))||await photo(pic):null};
+    const both=()=>Promise.any([ask('https://api.fxtwitter.com/',j=>j.user&&{name:j.user.name,at:j.user.screen_name,pic:j.user.avatar_url}),ask('https://api.vxtwitter.com/',j=>j.screen_name&&{name:j.name,at:j.screen_name,pic:j.profile_image_url})].map(q=>q.then(v=>v||Promise.reject()))).catch(()=>null);
+    // These free services hiccup, so ask both, try twice, and keep a separate source for the photo.
+    const spare=photo('https://unavatar.io/x/'+at+'?fallback=false');let d=await both();if(!d){await new Promise(q=>setTimeout(q,700));d=await both()}
+    const pic=/^https:\/\/pbs\.twimg\.com\//.test(d?.pic||'')?d.pic:'',img=pic&&(await photo(pic.replace(/_normal(?=\.\w+$)/,'_400x400'))||await photo(pic))||await spare;
+    if(!d||!img)PEOPLE.delete(k);if(!d&&!img)return null;
+    return{name:String(d?.name||'@'+at).slice(0,50),at:cleanHandle(d?.at)||at,img};
   })());
   return PEOPLE.get(k);
 }
 const player=()=>cleanHandle($('handle').value);let who=null,asked=0;
 async function meet(){
   const at=player(),n=++asked;who=null;$('face').style.backgroundImage='';
-  if(!at){$('meName').textContent='Your X @ (puts your name and photo on the card)';return}
+  if(!at){$('meName').textContent='Your X handle (optional)';return}
   $('meName').textContent='Looking up @'+at;const p=await person(at);if(n!==asked)return;who=p;
   $('meName').textContent=p?p.name:"Couldn't find @"+at+'. You can still play.';if(p?.img)$('face').style.backgroundImage=`url("${p.img.src}")`;
   if(state==='done'&&!$('over').hidden)showCard();
@@ -691,36 +701,34 @@ function results(){
   $('overMsg').textContent=!challenge?(TOUCH?'':'Post on X copies this card, so you can paste it into the post.'):won?'You beat the challenge. Send it back.':'Still to beat: '+challenge.pct+'%'+(challenge.pct===100?' in '+challenge.time.toFixed(1)+'s':'');
   show('over');$('again').focus({preventScroll:true});
 }
-let shotFile=null;
-function showCard(){const c=makeCard(survived());$('card').src=c.toDataURL('image/png');$('card').alt=`Result card: ${survived()}% survived, ${car.likes} coins`;shotFile=null;c.toBlob(b=>{if(b)shotFile=new File([b],'flop-era.png',{type:'image/png'})},'image/png')}
+let shotFile=null,shotBlob=null;
+function showCard(){const c=makeCard(survived());$('card').src=c.toDataURL('image/png');$('card').alt=`Result card: ${survived()}% survived, ${car.likes} coins`;shotFile=null;shotBlob=new Promise(ok=>c.toBlob(b=>{if(b)shotFile=new File([b],'flop-era.png',{type:'image/png'});ok(b)},'image/png'))}
 function makeCard(p){
   const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d'),win=endReason==='win',u=clamp(p/100,0,1),at=player()||(challenge?'':track.handle),own=!track.handle||track.handle.toLowerCase()===at.toLowerCase();
-  scenery(x,1200,675,1500,win?1:.62);
-  // the graph as a few bold hills
-  const v=tame(soften(track.road,8)).v,lo=Math.min(...v),f=curve(v.map(q=>(q-lo)/(1-lo||1))),y=X=>612-clamp(f(X/1200),0,1)*150;
-  for(const[o,col]of[[0,'#8a5e3b'],[46,'#7b5232'],[100,'#694427']]){x.beginPath();x.moveTo(0,675);for(let i=0;i<=1200;i+=4)x.lineTo(i,y(i)+o);x.lineTo(1200,675);x.fillStyle=col;x.fill()}
-  turf(x,0,1200,y,1.15);
-  const cx=clamp(u,.12,.88)*1200,crash=endReason==='crash';
-  // how far they got: a flag at the finish, tyre dots behind the car
-  if(!win){const fx=1150,fy=y(fx);x.strokeStyle=INK;x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(fx,fy);x.lineTo(fx,fy-92);x.stroke();x.fillStyle='#fff';x.lineWidth=5;x.beginPath();x.rect(fx-66,fy-94,64,42);x.fill();x.stroke();x.fillStyle=INK;for(let i=0;i<4;i++)for(let j=0;j<3;j++)if((i+j)%2)x.fillRect(fx-66+i*16,fy-94+j*14,16,14)}
-  x.save();x.translate(cx,y(cx)-(crash?70:62));x.scale(1.7,1.7);x.rotate(crash?2.75:Math.atan((y(cx+50)-y(cx-50))/100));drawCar(x,vehicle(),[8,8],.4);x.restore();
-  if(crash){for(let i=0;i<5;i++){const a=-2.6+i*.52,X=cx+Math.cos(a)*118,Y=y(cx)-70+Math.sin(a)*104;x.save();x.translate(X,Y);x.rotate(a);x.fillStyle='#ffd21f';x.strokeStyle=INK;x.lineWidth=4;x.beginPath();for(let k=0;k<10;k++){const R=k%2?6:14;x.lineTo(Math.cos(k*.628)*R,Math.sin(k*.628)*R)}x.closePath();x.stroke();x.fill();x.restore()}}
-  if(win)for(let i=0;i<70;i++){x.save();x.translate(hash(i)*1200,hash(i+200)*430);x.rotate(hash(i+90)*6);x.fillStyle=['#ffd21f','#e8261c','#1d87e4','#ff7fb0','#fff'][i%5];x.fillRect(-7,-4,14,8);x.restore()}
-  const txt=(t,X,Y,font,col,lw=0,max=9999)=>{let F=font,z=+/(\d+)px/.exec(font)[1],least=z*.62;x.font=F;while(x.measureText(t).width>max&&z>least){z-=2;F=font.replace(/\d+px/,z+'px');x.font=F}let s=t;const cs=[...t];while(x.measureText(s).width>max&&cs.length>1){cs.pop();s=cs.join('').trimEnd()+'…'}if(lw){x.lineJoin='round';x.strokeStyle=INK;x.lineWidth=lw;x.strokeText(s,X,Y)}x.fillStyle=col;x.fillText(s,X,Y);return x.measureText(s).width};
-  // player panel
-  x.fillStyle='rgba(30,20,10,.28)';x.beginPath();x.roundRect(40,46,640,356,34);x.fill();x.fillStyle='#fffdf6';x.strokeStyle=INK;x.lineWidth=8;x.beginPath();x.roundRect(40,36,640,356,34);x.fill();x.stroke();
-  const P=who&&at.toLowerCase()===who.at.toLowerCase()?who:null,ax=122,ay=116,R=56;
-  x.save();x.beginPath();x.arc(ax,ay,R,0,7);x.fillStyle='#8fdcfa';x.fill();x.clip();if(P?.img)x.drawImage(P.img,ax-R,ay-R,R*2,R*2);else{x.translate(ax+10,ay+92);x.scale(2.5,2.5);drawCar(x,1,[8,8],0)}x.restore();x.beginPath();x.arc(ax,ay,R,0,7);x.lineWidth=7;x.strokeStyle=INK;x.stroke();
-  x.textAlign='left';x.textBaseline='alphabetic';const name=P?.name||(at?'@'+at:'Anonymous driver');txt(name,200,P?112:130,'400 46'+DISP+',"Segoe UI Emoji","Apple Color Emoji"',INK,0,452);if(P)txt('@'+P.at,200,152,'800 28'+UI,'#6b5a4d',0,452);
-  const w=txt(p+'%',66,306,'400 132'+DISP,win?'#62c22a':'#ff7a1c',16);x.fillStyle=INK;const L=66+w+26,room=652-L;
-  txt(own?'of my':`of @${track.handle}'s`,L,250,'400 38'+DISP,INK,0,room);txt('flop era survived',L,294,'400 38'+DISP,INK,0,room);
-  const chip=(X,t,col)=>{x.font='400 25'+DISP;const W=x.measureText(t).width+34;x.fillStyle=col;x.beginPath();x.roundRect(X,330,W,42,21);x.fill();x.fillStyle=INK;x.textBaseline='middle';x.fillText(t,X+17,352);x.textBaseline='alphabetic';return X+W+12};
-  let X=chip(66,car.likes.toLocaleString('en-US')+' coins','#ffd83d');X=chip(X,time.toFixed(1)+'s','#a9e6fc');if(track.peak)chip(X,'best day '+fmt(track.peak),'#c9f08a');
-  // title and dare
-  x.textAlign='center';[...'FLOP ERA'].forEach((t,i)=>{const k=i-3.5;x.save();x.translate(938+k*54,122+k*k*2.6);x.rotate(k*.065);txt(t,0,0,'400 84'+DISP,'#fff',20);x.restore()});
-  const say=win?'SURVIVED':endReason==='fuel'?'OUT OF FUEL':'WRECKED';x.save();x.translate(938,246);x.rotate(-.07);x.font='400 50'+DISP;const sw=x.measureText(say).width+64;x.fillStyle=win?'#62c22a':'#e8261c';x.strokeStyle=INK;x.lineWidth=7;x.beginPath();x.roundRect(-sw/2,-42,sw,78,16);x.fill();x.stroke();txt(say,0,16,'400 50'+DISP,'#fff');x.restore();
-  txt('Think you can beat me?',938,346,'400 38'+DISP,'#fff',11);
-  x.textAlign='right';txt('debojyoti10cc.github.io/flop-era',1172,656,'800 22'+UI,'#fff',7);
+  const crash=endReason==='crash',T='#14212b',M='#566673',NU='px "Nunito","Trebuchet MS","Segoe UI","Segoe UI Emoji","Apple Color Emoji",sans-serif';
+  x.fillStyle='#fff';x.fillRect(0,0,1200,675);x.textBaseline='alphabetic';
+  // write text, shrinking it to fit before cutting it short
+  const txt=(t,X,Y,wt,z,col,max=9999)=>{const least=z*.62;x.font=wt+' '+z+NU;while(x.measureText(t).width>max&&z>least)x.font=wt+' '+(z-=2)+NU;let s=t;const cs=[...t];while(x.measureText(s).width>max&&cs.length>1){cs.pop();s=cs.join('').trimEnd()+'…'}x.fillStyle=col;x.fillText(s,X,Y);return x.measureText(s).width};
+  // who drove
+  const P=who&&at.toLowerCase()===who.at.toLowerCase()?who:null,R=44,ax=48+R,ay=44+R;
+  x.save();x.beginPath();x.arc(ax,ay,R,0,7);x.fillStyle='#bfe6f8';x.fill();x.clip();if(P?.img)x.drawImage(P.img,ax-R,ay-R,R*2,R*2);else{x.translate(ax+8,ay+72);x.scale(1.95,1.95);drawCar(x,1,[8,8],0)}x.restore();
+  const name=P?.name||(at?'@'+at:'Anonymous driver'),two=P&&P.name!=='@'+P.at;x.textAlign='left';txt(name,158,two?86:101,900,38,T,640);if(two)txt('@'+P.at,158,121,700,25,M,640);
+  // how it ended
+  const say=win?'Survived':endReason==='fuel'?'Out of fuel':'Wrecked',[bgc,fg]=win?['#e1f4d9','#1f6a10']:['#ffe6e1','#b32414'];x.font='900 28'+NU;const sw=x.measureText(say).width+48;x.fillStyle=bgc;x.beginPath();x.roundRect(1152-sw,60,sw,56,28);x.fill();x.textAlign='center';txt(say,1152-sw/2,98,900,28,fg);
+  // the score, with the run's numbers beside it
+  x.textAlign='left';const w=txt(p+'%',42,282,900,150,T);const L=42+w+24;
+  const stats=[[car.likes.toLocaleString('en-US'),'coins'],[time.toFixed(1)+'s','time']];if(track.peak)stats.push([fmt(track.peak),'best day']);
+  x.textAlign='right';let X=1152;for(const[v,k]of stats.reverse()){x.font='900 40'+NU;const a=x.measureText(v).width;x.font='700 23'+NU;const b=x.measureText(k).width;txt(v,X,244,900,40,T);txt(k,X,280,700,23,M);X-=Math.max(a,b)+44}
+  x.textAlign='left';const room=X-L;txt(own?'of my flop era':`of @${track.handle}'s flop era`,L,244,800,32,T,room);txt('survived',L,281,800,32,T,room);
+  // the road itself
+  const bx=48,by=318,bw=1104,bh=264;x.save();x.beginPath();x.roundRect(bx,by,bw,bh,26);x.clip();x.translate(bx,by);x.save();x.translate(0,-150);scenery(x,bw,480,1500,win?1:.62,0);x.restore();
+  const v=tame(soften(track.road,8)).v,lo=Math.min(...v),f=curve(v.map(q=>(q-lo)/(1-lo||1))),y=X=>214-clamp(f(X/bw),0,1)*92;
+  for(const[o,col]of[[0,'#8a5e3b'],[34,'#7b5232']]){x.beginPath();x.moveTo(0,bh);for(let i=0;i<=bw;i+=4)x.lineTo(i,y(i)+o);x.lineTo(bw,bh);x.fillStyle=col;x.fill()}
+  turf(x,0,bw,y,.85);
+  if(!win){const fx=bw-34,fy=y(fx);x.strokeStyle=T;x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(fx,fy);x.lineTo(fx,fy-70);x.stroke();for(let i=0;i<4;i++)for(let j=0;j<3;j++){x.fillStyle=(i+j)%2?T:'#fff';x.fillRect(fx-51+i*12,fy-71+j*11,12,11)}}
+  const cx=clamp(u,.08,.9)*bw;x.save();x.translate(cx,y(cx)-(crash?48:44));x.scale(1.2,1.2);x.rotate(crash?2.75:Math.atan((y(cx+40)-y(cx-40))/80));drawCar(x,vehicle(),[8,8],.4);x.restore();x.restore();
+  // the dare
+  txt('Think you can beat me?',48,641,900,30,T);x.textAlign='right';txt('debojyoti10cc.github.io/flop-era',1152,640,700,24,M);
   return c;
 }
 const A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
@@ -755,10 +763,10 @@ const TOUCH=matchMedia('(pointer:coarse)').matches;
 $('post').onclick=async()=>{
   const p=survived(),own=!track.handle||track.handle.toLowerCase()===player().toLowerCase(),text=`${p===100?'I survived':'I only survived '+p+'% of'} ${own?'my':'@'+track.handle+"'s"} flop era. My impressions graph is a hill climb game now. Beat me:`.replace('My impressions graph is',own?'My impressions graph is':'Their impressions graph is'),link=makeLink(),f=shotFile;
   if(TOUCH&&f&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:text+' '+link});return}catch(e){if(e.name==='AbortError')return}}
-  let copied=false;if(f)try{await navigator.clipboard.write([new ClipboardItem({'image/png':f})]);copied=true}catch{}
+  let copied=false;try{await navigator.clipboard.write([new ClipboardItem({'image/png':f||shotBlob})]);copied=true}catch{}
   const url='https://x.com/intent/post?'+new URLSearchParams({text,url:link}),w=open(url,'_blank','width=640,height=760');if(w)w.opener=null;
-  $('overMsg').textContent=copied?'Card copied. Click in the post and press Ctrl+V (Cmd+V on Mac) to add it.':"Couldn't copy the card. Use Save card, then add it to the post.";
-  if(!w){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=' Open the post';a.style.color='#fff';$('overMsg').append(a)}
+  $('overMsg').textContent=copied?'Card copied. Click in the post and press Ctrl+V (Cmd+V on Mac) to add it.':"Couldn't copy the card. Use Save image, then add it to the post.";
+  if(!w){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=' Open the post';$('overMsg').append(a)}
 };
 $('save').onclick=()=>{const a=document.createElement('a');a.href=$('card').src;a.download='flop-era.png';a.click()};
 $('link').onclick=async()=>{const l=makeLink();try{await navigator.clipboard.writeText(l);$('overMsg').textContent='Link copied. It opens this exact road.'}catch{$('overMsg').textContent=l}};

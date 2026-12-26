@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <script>if(location.hostname.endsWith("github.io"))location.replace("https://flop-era.vercel.app/"+location.search+location.hash)</script>
+<script>
+// Anonymous counts for Vercel Web Analytics: which step was reached, never the handle, graph or challenge link.
+// ?ref=reddit is counted as /from/reddit. Opening the game once with ?ref=me stops counting that device.
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+let counting=location.hostname==='flop-era.vercel.app';
+function tally(path){if(counting)try{va('pageview',{path})}catch{}}
+{const ref=(new URLSearchParams(location.search).get('ref')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20);
+try{if(ref==='me')localStorage.setItem('uncounted','1');if(localStorage.getItem('uncounted'))counting=false}catch{}
+va('beforeSend',e=>{const u=new URL(e.url);return{...e,url:u.origin+u.pathname}});
+tally('/');if(ref)tally('/from/'+ref);
+if(counting){const t=document.createElement('script');t.defer=true;t.src='/_vercel/insights/script.js';t.dataset.disableAutoTrack='1';document.head.append(t)}}
+</script>
 <link rel="canonical" href="https://flop-era.vercel.app/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#62c9f4">
@@ -139,7 +151,7 @@ transform-origin:50% 100%;transition:transform .07s}
       <input type="file" id="file" accept="image/*">
     </label>
     <p id="homeMsg" class="err" role="alert"></p>
-    <p class="small">Find it on X under Analytics. Your screenshot stays on your device. Your handle is sent to public lookup sites (FxTwitter, vxTwitter, unavatar) to get your name and photo.</p>
+    <p class="small">Find it on X under Analytics. Your screenshot stays on your device. Your handle is sent to public lookup sites (FxTwitter, vxTwitter, unavatar) to get your name and photo. Visits and plays are counted anonymously.</p>
     <button id="demo" class="plain">Or drive a sample graph</button>
   </div>
 </main>
@@ -212,7 +224,7 @@ function loadImage(file){
   const url=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{URL.revokeObjectURL(url);useImage(im)};im.onerror=()=>{URL.revokeObjectURL(url);bad()};im.src=url;
 }
-function useImage(im){
+function useImage(im){tally('/graph-added');
   const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,k=Math.min(1,1800/iw,3000/ih);
   W=Math.max(1,Math.round(iw*k));H=Math.max(1,Math.round(ih*k));
   img=document.createElement('canvas');img.width=shot.width=W;img.height=shot.height=H;
@@ -515,7 +527,7 @@ function say(t){if(state!=='run')return;$('toast').textContent=t;$('toast').clas
 const survived=()=>clamp(Math.floor((car.far-200)/(track.end-200)*100),0,100);
 function finish(why){
   if(state==='demo')return reset('demo');
-  if(why==='win')car.far=track.end;endReason=why;state='done';gas=brk=nos=false;
+  tally('/end/'+why);if(why==='win')car.far=track.end;endReason=why;state='done';gas=brk=nos=false;
   if(why==='crash'){shake=1;beep(90,.4,'sawtooth');for(let i=0;i<26;i++)bits.push({x:car.x,y:car.y-20,vx:(Math.random()-.5)*700+car.vx*.4,vy:-Math.random()*650,r:4+Math.random()*7,life:3,max:3,c:['#e8261c','#c5cbce','#ffc91f'][i%3]})}
   setTimeout(results,why==='crash'?1000:700);
 }
@@ -800,19 +812,19 @@ addEventListener('paste',e=>{if(state==='run')return;const f=[...(e.clipboardDat
 addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});addEventListener('dragleave',()=>$('drop').classList.remove('over'));
 addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');if(state!=='run'&&e.dataTransfer.files[0])loadImage(e.dataTransfer.files[0])});
 if(matchMedia('(pointer:coarse)').matches){$('how').textContent='Tap to choose it from your photos';$('keys').textContent='Land tricks to fill your boost. In the air, the pedals tilt the car.'}
-$('demo').onclick=()=>challenge?start(challenge.vals,challenge.handle,challenge.peak):start(DEMO,'',48000);
-$('race').onclick=()=>{if(!traced)return;const p=$('peak').value.trim(),n=parsePeak(p);if(p&&!n){$('formMsg').textContent='Write impressions as a number, like 48000 or 48K.';$('peak').focus();return}challenge=null;start(traced.vals,cleanHandle($('handle').value),n)};
+$('demo').onclick=()=>{tally(challenge?'/drive/challenge':'/drive/sample');challenge?start(challenge.vals,challenge.handle,challenge.peak):start(DEMO,'',48000)};
+$('race').onclick=()=>{if(!traced)return;const p=$('peak').value.trim(),n=parsePeak(p);if(p&&!n){$('formMsg').textContent='Write impressions as a number, like 48000 or 48K.';$('peak').focus();return}tally('/drive/own-graph');challenge=null;start(traced.vals,cleanHandle($('handle').value),n)};
 let typing=0;$('handle').oninput=()=>{clearTimeout(typing);typing=setTimeout(meet,800)};$('handle').onchange=()=>{clearTimeout(typing);meet()};
 const home=()=>{attract();show('home')};$('back').onclick=home;$('newshot').onclick=home;
-$('again').onclick=()=>{reset();show('hud');$('again').blur()};
+$('again').onclick=()=>{tally('/drive/again');reset();show('hud');$('again').blur()};
 // The link has its own preview picture (see api/), so the player's card shows up in the post by itself.
-$('post').onclick=()=>{
+$('post').onclick=()=>{tally('/share/post-on-x');
   const p=survived(),own=!track.handle||track.handle.toLowerCase()===player().toLowerCase(),text=`${p===100?'I survived':'I only survived '+p+'% of'} ${own?'my':'@'+track.handle+"'s"} flop era. My impressions graph is a hill climb game now. Beat me:`.replace('My impressions graph is',own?'My impressions graph is':'Their impressions graph is'),link=makeLink(),url='https://x.com/intent/post?'+new URLSearchParams({text,url:link});
   warm(link);const w=open(url,'_blank','width=640,height=760');if(w)w.opener=null;else location.href=url;
 };
-$('save').onclick=()=>{const a=document.createElement('a');a.href=$('card').src;a.download='flop-era.png';a.click()};
-$('link').onclick=async()=>{const l=makeLink();warm(l);try{await navigator.clipboard.writeText(l);$('overMsg').textContent='Link copied. It shows your card and opens this exact road.'}catch{$('overMsg').textContent=l}};
-$('pauseBtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('restart').onclick=()=>{reset();show('hud');document.activeElement?.blur()};$('quit').onclick=home;
+$('save').onclick=()=>{tally('/share/save-card');const a=document.createElement('a');a.href=$('card').src;a.download='flop-era.png';a.click()};
+$('link').onclick=async()=>{tally('/share/copy-link');const l=makeLink();warm(l);try{await navigator.clipboard.writeText(l);$('overMsg').textContent='Link copied. It shows your card and opens this exact road.'}catch{$('overMsg').textContent=l}};
+$('pauseBtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('restart').onclick=()=>{tally('/drive/again');reset();show('hud');document.activeElement?.blur()};$('quit').onclick=home;
 const key=(e,d)=>{if(d&&!e.repeat&&(e.code==='Escape'||e.code==='KeyP'))return pause(state==='run');if(state!=='run')return;if(['ArrowRight','KeyD','ArrowUp','KeyW'].includes(e.code))gas=d;else if(['ArrowLeft','KeyA','ArrowDown','KeyS'].includes(e.code))brk=d;else if(['Space','ShiftLeft','ShiftRight','KeyX'].includes(e.code))nos=d;else return;e.preventDefault()};
 addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));addEventListener('blur',()=>{if(state==='run')gas=brk=nos=false});
 for(const[id,f]of[['gas',v=>gas=v],['brake',v=>brk=v],['boost',v=>nos=v]]){const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);f(true)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>f(false);b.oncontextmenu=e=>e.preventDefault()}

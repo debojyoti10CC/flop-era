@@ -387,9 +387,11 @@ function tame(vals){
   return{on:p<.8,v:vals.map(v=>up(v)/top),raw:u=>{const w=u*top;return w<=k?w:k*(w/k)**(1/p)}};
 }
 // A year of daily bars is a bed of nails. Blur only as much as it takes to leave a drivable number of hills.
-function soften(v,most){
+// `seen` turns heights into what will be drawn, because stretching can blow faint ripples up into spikes.
+function soften(v,most,floor=.12){
+  const seen=a=>{const t=tame(a).v,lo=Math.max(0,Math.min(...t)-floor);return t.map(q=>(q-lo)/(1-lo||1))};
   const hills=a=>{let n=0,up=true,hi=-1,lo=2;for(const x of a){if(up){hi=Math.max(hi,x);if(x<hi-.06){n++;up=false;lo=x}}else{lo=Math.min(lo,x);if(x>lo+.06){up=true;hi=x}}}return n+(up?1:0)};
-  let out=v;for(let s=Math.max(.6,v.length/500);hills(out)>most&&s<v.length/8;s*=1.22){const R=Math.ceil(s*2.5);out=v.map((_,i)=>{let a=0,b=0;for(let j=Math.max(0,i-R);j<=Math.min(v.length-1,i+R);j++){const w=Math.exp(-((j-i)**2)/(2*s*s));a+=v[j]*w;b+=w}return a/b});const m=Math.max(...out);out=out.map(x=>x/m)}
+  let out=v;for(let s=Math.max(.6,v.length/500);hills(seen(out))>most&&s<v.length/8;s*=1.22){const R=Math.ceil(s*2.5);out=v.map((_,i)=>{let a=0,b=0;for(let j=Math.max(0,i-R);j<=Math.min(v.length-1,i+R);j++){const w=Math.exp(-((j-i)**2)/(2*s*s));a+=v[j]*w;b+=w}return a/b});const m=Math.max(...out);out=out.map(x=>x/m)}
   return out;
 }
 function buildTrack(real,handle,peak){
@@ -725,7 +727,7 @@ function makeCard(p,link=false){
   x.textAlign='left';const room=X-L;txt(own?'of my flop era':`of @${track.handle}'s flop era`,L,244,800,32,T,room);txt('survived',L,281,800,32,T,room);
   // the road itself
   const bx=48,by=318,bw=1104,bh=264;x.save();x.beginPath();x.roundRect(bx,by,bw,bh,26);x.clip();x.translate(bx,by);x.save();x.translate(0,-150);scenery(x,bw,480,1500,win?1:.62,0);x.restore();
-  const v=tame(soften(track.road,8)).v,lo=Math.min(...v),f=curve(v.map(q=>(q-lo)/(1-lo||1))),y=X=>214-clamp(f(X/bw),0,1)*92;
+  const v=tame(soften(track.road,8,0)).v,lo=Math.min(...v),f=curve(v.map(q=>(q-lo)/(1-lo||1))),y=X=>214-clamp(f(X/bw),0,1)*92;
   for(const[o,col]of[[0,'#8a5e3b'],[34,'#7b5232']]){x.beginPath();x.moveTo(0,bh);for(let i=0;i<=bw;i+=4)x.lineTo(i,y(i)+o);x.lineTo(bw,bh);x.fillStyle=col;x.fill()}
   turf(x,0,bw,y,.85);
   if(!win){const fx=bw-34,fy=y(fx);x.strokeStyle=T;x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(fx,fy);x.lineTo(fx,fy-70);x.stroke();for(let i=0;i<4;i++)for(let j=0;j<3;j++){x.fillStyle=(i+j)%2?T:'#fff';x.fillRect(fx-51+i*12,fy-71+j*11,12,11)}}

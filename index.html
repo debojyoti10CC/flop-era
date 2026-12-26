@@ -460,7 +460,7 @@ let ac;function beep(f,d,type='square'){if(state==='demo')return;try{ac=ac||new 
 /* ================= drawing =================
    Classic cartoon hill climb. Weather and grass follow your numbers. */
 const cv=$('game'),g=cv.getContext('2d'),INK='#2b1a10';let vw=1,vh=1,Z=1;
-function size(){const d=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;g.setTransform(d,0,0,d,0,0);Z=clamp(Math.min(vh/640,vw/760),.7,1.5)}
+let sharp=1;function size(){const d=Math.min(2,devicePixelRatio||1)*sharp;vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;g.setTransform(d,0,0,d,0,0);Z=clamp(Math.min(vh/640,vw/760),.7,1.5)}
 const DISP='px "Lilita One","Arial Black",Impact,sans-serif',UI='px "Nunito","Trebuchet MS",sans-serif';
 //          sky top   sky low   sun       far       middle    near
 const PALS=[['#8aa7b8','#d3dfe3','#f1f4f2','#b3c6c3','#9db5a6','#86a08a'],
@@ -585,7 +585,7 @@ function draw(){
   for(let n=Math.floor(l/640)-1;n<r/640+1;n++){const q=hash(n+400),x=n*640+q*420,y=ground(x)+105+hash(n+401)*70;g.save();g.translate(x,y);g.rotate(q*2-1);g.globalAlpha=.75;
     if(n&1){g.fillStyle='#e8d9b8';g.beginPath();g.roundRect(-24,-5,48,10,4);for(const[a,b]of[[-25,-6],[-25,6],[25,-6],[25,6]]){g.moveTo(a+8,b);g.arc(a,b,8,0,7)}g.fill()}
     else{g.fillStyle='#4a2c1b';g.beginPath();g.moveTo(0,17);g.bezierCurveTo(-32,-6,-15,-27,0,-10);g.bezierCurveTo(15,-27,32,-6,0,17);g.fill();g.strokeStyle='#8a5e3b';g.lineWidth=3;g.beginPath();g.moveTo(0,-9);g.lineTo(-5,-1);g.lineTo(4,4);g.lineTo(-1,14);g.stroke()}g.restore()}
-  g.strokeStyle='rgba(40,20,6,.28)';g.lineWidth=26;g.lineJoin='round';g.beginPath();path(24);g.stroke();
+  g.fillStyle='rgba(40,20,6,.28)';g.beginPath();path(10);for(let x=r+6;x>=l;x-=12)g.lineTo(x,ground(x)+37);g.fill();
   turf(g,Math.floor(l/5)*5,r,ground);
   for(const f of track.flops)if(f[1]>l&&f[0]<r){turf(g,Math.max(f[0],Math.floor(l/5)*5),Math.min(f[1],r),ground,1,true);weeds(f)}
   for(let n=Math.floor(l/74)-1;n<r/74+1;n++){const q=hash(n+610);if(q<.55)continue;const x=n*74+q*40,y=ground(x)+1;if(dry(x))continue;
@@ -638,7 +638,10 @@ function tick(d){
   mood+=(track.val(clamp(car.x,LEAD,track.end))-mood)*(1-Math.exp(-2.2*d));
   if(state!=='demo'){const f=car.fuel;$('fuel').style.transform=`scaleX(${f/100})`;$('fuel').style.background=f<25?'#e8261c':f<55?'#ffc91f':'#8fd61f';$('dist').textContent=survived()+'%';$('likes').textContent=car.likes.toLocaleString('en-US');$('gas').classList.toggle('on',gas);$('brake').classList.toggle('on',brk);$('boost').classList.toggle('on',car.hot);$('boost').classList.toggle('ready',car.boost>=12);$('boost').style.setProperty('--v',car.boost.toFixed(0));drawMap()}
 }
-function loop(t){const d=Math.min(.05,(t-last)/1000);last=t;if(!$('check').hidden){requestAnimationFrame(loop);return}if(state!=='paused')clock+=d;if($('over').hidden)tick(d);draw();requestAnimationFrame(loop)}
+// If frames run slow, draw at a lower resolution rather than stutter. Paused background tabs don't count.
+let slow=0,frames=0;
+function pace(ms){if(ms>150||document.hidden){slow=frames=0;return}slow+=ms;if(++frames<40)return;if(slow/frames>21&&sharp>.5){sharp=Math.max(.5,sharp*.8);size()}slow=frames=0}
+function loop(t){if(state==='run'&&$('check').hidden)pace(t-last);const d=Math.min(.05,(t-last)/1000);last=t;if(!$('check').hidden){requestAnimationFrame(loop);return}if(state!=='paused')clock+=d;if($('over').hidden)tick(d);draw();requestAnimationFrame(loop)}
 function pause(on){if(state!==(on?'run':'paused'))return;state=on?'paused':'run';gas=brk=nos=false;$('pause').hidden=!on;if(on)$('resume').focus();else document.activeElement?.blur()}
 
 /* ================= results and sharing ================= */

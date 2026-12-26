@@ -90,7 +90,12 @@ transform-origin:50% 100%;transition:transform .07s}
 #pause .panel{text-align:center;display:grid;gap:12px;width:min(320px,100%)}
 
 .res{width:min(820px,100%);text-align:center}.res h2{color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
-#card{width:100%;max-height:60vh;object-fit:contain;display:block;margin:16px auto 0}
+#card{max-width:100%;max-height:60vh;display:block;margin:16px auto 0;border:4px solid var(--ink);border-radius:20px}
+button.x{background:linear-gradient(#3a3a3d,#0c0c0d);color:#fff;box-shadow:inset 0 -6px 0 #000;display:inline-flex;align-items:center;justify-content:center;gap:10px}button.x:active{box-shadow:inset 0 4px 0 #000}
+#me{display:flex;align-items:center;gap:12px;margin:14px 0}#face{flex:none;width:62px;height:62px;border-radius:50%;border:3px solid var(--ink);background:#bfe9fb center/cover}
+.who{flex:1;min-width:0;font-size:14px;font-weight:800;display:grid;gap:4px}#meName{overflow:hidden;text-overflow:ellipsis}
+#handle{font:800 17px var(--ui);padding:0 14px;height:44px;border:3px solid var(--ink);border-radius:12px;width:100%;background:#fff;color:var(--ink)}
+#pitch img{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);float:left;margin-right:10px}
 .res .acts{justify-content:center}.res .plain{color:#fff}
 #overMsg{min-height:1.4em;margin-top:12px;font-weight:800;color:#fff;overflow-wrap:anywhere}
 
@@ -116,13 +121,14 @@ transform-origin:50% 100%;transition:transform .07s}
   </svg>
   <div class="panel">
     <h1 id="pitch" style="font-family:inherit">Your impressions graph is now a road. Try to survive your own posting history.</h1>
+    <label id="me"><span id="face"></span><span class="who"><span id="meName">Your X @ (puts your name and photo on the card)</span><input id="handle" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@you"></span></label>
     <label class="drop" id="drop">
       <svg viewBox="0 0 54 54" aria-hidden="true"><rect x="2.5" y="2.5" width="49" height="49" rx="10" fill="#a9e6fc" stroke="#2b1a10" stroke-width="3"/><path d="M4 41l12-9 8 4 9-21 6 13 11-3v19a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#8a5e3b"/><path d="M4 41l12-9 8 4 9-21 6 13 11-3" fill="none" stroke="#3f9a1b" stroke-width="5" stroke-linejoin="round"/></svg>
       <div><b>Add your graph screenshot</b><span id="how">Drop it here, choose a file or press Ctrl+V</span></div>
       <input type="file" id="file" accept="image/*">
     </label>
     <p id="homeMsg" class="err" role="alert"></p>
-    <p class="small">Find it on X under Analytics. Your screenshot stays on your device.</p>
+    <p class="small">Find it on X under Analytics. Your screenshot stays on your device. Your @ is looked up through fxtwitter.com.</p>
     <button id="demo" class="plain">Or drive a sample graph</button>
   </div>
 </main>
@@ -136,7 +142,6 @@ transform-origin:50% 100%;transition:transform .07s}
       <canvas id="mini" aria-hidden="true"></canvas>
       <p id="facts" role="status"></p>
       <div class="fields">
-        <label>Your @ (optional)<input id="handle" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@you"></label>
         <label>Best day's impressions (optional)<input id="peak" maxlength="9" autocomplete="off" placeholder="48K"></label>
       </div>
       <p id="formMsg" class="err" role="alert"></p>
@@ -163,7 +168,7 @@ transform-origin:50% 100%;transition:transform .07s}
   <div class="res">
     <h2 id="verdict"></h2>
     <img id="card" alt="Your result card">
-    <div class="acts"><button id="again" class="go">Try again</button><button id="save">Save card</button><button id="link">Copy challenge link</button><button id="newshot" class="plain">New graph</button></div>
+    <div class="acts"><button id="post" class="go x"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2h3.4l-7.4 8.5L23 22h-6.8l-5.300-7-6.100 7H1.300l7.900-9.100L1 2h7l4.800 6.400zM17 20h1.900L7 3.900H5z" fill="#fff"/></svg>Post on X</button><button id="again" class="go">Try again</button><button id="save">Save card</button><button id="link">Copy challenge link</button><button id="newshot" class="plain">New graph</button></div>
     <p id="overMsg" role="status"></p>
   </div>
 </section>
@@ -308,6 +313,8 @@ function trace(){
     for(let i=0;i<n;i++){const c=a+(z-a)*i/(n-1),l=Math.max(a,Math.ceil(c-R)),r=Math.min(z,Math.floor(c+R)),f=Math.floor(c);let val=mix(y[f],y[Math.min(z,f+1)],c-f);
       for(let x=l;x<=r;x++){const e=y[x],L=y[Math.max(a,x-2)],Q=y[Math.min(z,x+2)];if((e<=L&&e<=Q&&e<val)||(e>=L&&e>=Q&&e>val))val=e}
       pts.push([x0+c+.5,y0+val]);v.push(val)}
+    for(const end of[0,1]){const q=i=>v[end?v.length-1-i:i];let k=1;while(k<v.length*.12&&Math.abs(q(k)-q(0))<1.5)k++;
+      if(k>=3&&k<v.length*.12){let next=q(0);for(let i=k;i<k+4;i++)next=Math.max(next,q(i));if(q(0)<=Math.min(...v)+1.5&&next-q(0)>ch*.3){if(end){v.length-=k;pts.length-=k}else{v.splice(0,k);pts.splice(0,k)}}}}
     const fill=[];for(let x=0;x<cw;x++)if(bot[x]>=0)fill.push(bot[x]);const floor=median(fill),filled=stroke&&floor-median(y.filter(q=>q!==null))>ch*.1&&pct(fill,.8)-pct(fill,.2)<=3;const ax=axis(y0+Math.min(...v),y0+low),base=filled?Math.max(y0+floor+1,ax??0):ax??y0+low+1;
     return pack(v.map(q=>Math.max(0,base-y0-q)),pts,'line');
   }
@@ -370,14 +377,20 @@ function tame(vals){
   const up=v=>v<=k?v:k*(v/k)**p,top=up(1);
   return{on:p<.8,v:vals.map(v=>up(v)/top),raw:u=>{const w=u*top;return w<=k?w:k*(w/k)**(1/p)}};
 }
+// A year of daily bars is a bed of nails. Blur only as much as it takes to leave a drivable number of hills.
+function soften(v,most){
+  const hills=a=>{let n=0,up=true,hi=-1,lo=2;for(const x of a){if(up){hi=Math.max(hi,x);if(x<hi-.06){n++;up=false;lo=x}}else{lo=Math.min(lo,x);if(x>lo+.06){up=true;hi=x}}}return n+(up?1:0)};
+  let out=v;for(let s=Math.max(.6,v.length/500);hills(out)>most&&s<v.length/8;s*=1.22){const R=Math.ceil(s*2.5);out=v.map((_,i)=>{let a=0,b=0;for(let j=Math.max(0,i-R);j<=Math.min(v.length-1,i+R);j++){const w=Math.exp(-((j-i)**2)/(2*s*s));a+=v[j]*w;b+=w}return a/b});const m=Math.max(...out);out=out.map(x=>x/m)}
+  return out;
+}
 function buildTrack(real,handle,peak){
-  const T=tame(real),vals=T.v,lo=Math.max(0,Math.min(...vals)-.12),f=curve(vals.map(v=>(v-lo)/(1-lo)));
+  const T=tame(real),calm=soften(T.v,24),T2=calm===T.v?null:tame(calm),vals=T2?T2.v:calm,lo=Math.max(0,Math.min(...vals)-.12),f=curve(vals.map(v=>(v-lo)/(1-lo)));
   let M=.001;const K=1600,e=1/400;for(let i=0;i<=K;i++)M=Math.max(M,Math.abs(f(i/K+e/2)-f(i/K-e/2))/e);
   const L=clamp(M*580/.9,13000,25000),rough=pct(Array.from({length:800},(_,i)=>Math.abs(f(i/800+e/2)-f(i/800-e/2))/e),.85),amp=T.on?clamp(.5*L/rough,Math.min(300,.9*L/M),580):Math.min(620,.9*L/M),N=Math.ceil((LEAD+L+3200)/STEP);
   let hs=new Float32Array(N+1);for(let i=0;i<=N;i++)hs[i]=f((i*STEP-LEAD)/L)*amp;
   if(T.on){const s=.8*STEP;for(let i=1;i<=N;i++)hs[i]=Math.min(hs[i],hs[i-1]+s);for(let i=N-1;i>=0;i--)hs[i]=Math.min(hs[i],hs[i+1]+s)} // a trimmed spike still has to be climbable
   for(let r=0;r<2;r++){const o=hs.slice();for(let i=3;i<N-2;i++){let s=0;for(let j=-3;j<=3;j++)s+=o[i+j];hs[i]=s/7}} // round corners a car can't cross
-  const t={vals:real,tamed:T.on,raw:T.raw,handle,peak,lo,f,hs,amp,L,end:LEAD+L,coins:[],cans:[],pads:[],signs:[],flops:[],said:new Set()};
+  const t={vals:real,road:vals,tamed:T.on,raw:u=>T.raw(T2?T2.raw(u):u),handle,peak,lo,f,hs,amp,L,end:LEAD+L,coins:[],cans:[],pads:[],signs:[],flops:[],said:new Set()};
   const val=x=>lo+height(x,t)/amp*(1-lo);t.val=val;
   let s=-1;for(let x=LEAD;x<=t.end+50;x+=50){const low=x<=t.end&&val(x)<.17;if(low&&s<0)s=x;else if(!low&&s>=0){if(x-s>1300)t.flops.push([s,x]);s=-1}}
   t.top=LEAD+vals.indexOf(Math.max(...vals))/(vals.length-1)*L;
@@ -646,36 +659,80 @@ function tick(d){
 function loop(t){const d=Math.min(.05,(t-last)/1000);last=t;if(!$('check').hidden){requestAnimationFrame(loop);return}if(state!=='paused')clock+=d;if($('over').hidden)tick(d);draw();requestAnimationFrame(loop)}
 function pause(on){if(state!==(on?'run':'paused'))return;state=on?'paused':'run';gas=brk=nos=false;$('pause').hidden=!on;if(on)$('resume').focus();else document.activeElement?.blur()}
 
+/* ================= X profile =================
+   Only the typed @ is sent, to a public lookup service. No login, no key. */
+const PEOPLE=new Map(),photo=u=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u});
+function person(at){
+  if(!at)return Promise.resolve(null);const k=at.toLowerCase();
+  if(!PEOPLE.has(k))PEOPLE.set(k,(async()=>{
+    const ask=async(u,pick)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const q=await fetch(u+at,{signal:c.signal});return q.ok?pick(await q.json()):null}catch{return null}finally{clearTimeout(t)}};
+    const d=await ask('https://api.fxtwitter.com/',j=>j.user&&{name:j.user.name,at:j.user.screen_name,pic:j.user.avatar_url})||await ask('https://api.vxtwitter.com/',j=>j.screen_name&&{name:j.name,at:j.screen_name,pic:j.profile_image_url});
+    if(!d){PEOPLE.delete(k);return null}
+    const pic=/^https:\/\/pbs\.twimg\.com\//.test(d.pic||'')?d.pic:'';
+    return{name:String(d.name||at).slice(0,50),at:cleanHandle(d.at)||at,img:pic?await photo(pic.replace(/_normal(?=\.\w+$)/,'_400x400'))||await photo(pic):null};
+  })());
+  return PEOPLE.get(k);
+}
+const player=()=>cleanHandle($('handle').value);let who=null,asked=0;
+async function meet(){
+  const at=player(),n=++asked;who=null;$('face').style.backgroundImage='';
+  if(!at){$('meName').textContent='Your X @ (puts your name and photo on the card)';return}
+  $('meName').textContent='Looking up @'+at;const p=await person(at);if(n!==asked)return;who=p;
+  $('meName').textContent=p?p.name:"Couldn't find @"+at+'. You can still play.';if(p?.img)$('face').style.backgroundImage=`url("${p.img.src}")`;
+  if(state==='done'&&!$('over').hidden)showCard();
+}
+
 /* ================= results and sharing ================= */
 function results(){
   if(state!=='done')return;const p=survived();
   $('verdict').textContent=endReason==='win'?'You survived the flop era':endReason==='fuel'?'Nobody replied. Out of fuel.':'The algorithm got you';
-  $('card').src=makeCard(p).toDataURL('image/png');
+  showCard();
   const won=challenge&&(p>challenge.pct||p===100&&challenge.pct===100&&time<challenge.time);
-  $('overMsg').textContent=!challenge?'':won?'You beat the challenge. Send it back.':'Still to beat: '+challenge.pct+'%'+(challenge.pct===100?' in '+challenge.time.toFixed(1)+'s':'');
+  $('overMsg').textContent=!challenge?(TOUCH?'':'Post on X copies this card, so you can paste it into the post.'):won?'You beat the challenge. Send it back.':'Still to beat: '+challenge.pct+'%'+(challenge.pct===100?' in '+challenge.time.toFixed(1)+'s':'');
   show('over');$('again').focus({preventScroll:true});
 }
+let shotFile=null;
+function showCard(){const c=makeCard(survived());$('card').src=c.toDataURL('image/png');$('card').alt=`Result card: ${survived()}% survived, ${car.likes} coins`;shotFile=null;c.toBlob(b=>{if(b)shotFile=new File([b],'flop-era.png',{type:'image/png'})},'image/png')}
 function makeCard(p){
-  const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d'),u=clamp(p/100,0,1),who=track.handle?'@'+track.handle+"'s":'my';
-  scenery(x,1200,675,1500,clamp(track.val(LEAD+u*track.L),.12,1));
-  const Y=k=>585-height(LEAD+k*track.L)/track.amp*275,y=X=>Y(clamp(X/1200,0,1));
-  for(const[o,col]of[[0,'#8a5e3b'],[60,'#7b5232'],[130,'#694427']]){x.beginPath();x.moveTo(0,675);for(let i=0;i<=1200;i+=3)x.lineTo(i,y(i)+o);x.lineTo(1200,675);x.fillStyle=col;x.fill()}
-  turf(x,0,1200,y,.8);
-  const cx=clamp(u,.07,.93);x.save();x.translate(cx*1200,Y(cx)-(endReason==='crash'?58:50));x.scale(1.35,1.35);x.rotate(endReason==='crash'?2.75:Math.atan((Y(cx+.02)-Y(cx-.02))/48));drawCar(x,vehicle(),[8,8],.4);x.restore();
-  x.textBaseline='top';x.textAlign='left';x.lineJoin='round';
-  const txt=(t,X,Yy,font,lw)=>{x.font=font;x.strokeStyle=INK;x.lineWidth=lw;x.strokeText(t,X,Yy);x.fillStyle='#fff';x.fillText(t,X,Yy)};
-  txt(p+'%',48,34,'400 170'+DISP,26);
-  txt(p===100?`I survived ${who} flop era in ${time.toFixed(1)}s`:`of ${who} flop era survived`,56,236,'800 40'+UI,12);txt(`${car.likes.toLocaleString('en-US')} coins. Beat me.`,56,286,'800 32'+UI,11);
-  x.textAlign='right';x.textBaseline='bottom';x.font='400 30'+DISP;x.fillStyle='#fff';x.strokeStyle=INK;x.lineWidth=9;x.strokeText('FLOP ERA',1168,660);x.fillText('FLOP ERA',1168,660);return c;
+  const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d'),win=endReason==='win',u=clamp(p/100,0,1),at=player()||(challenge?'':track.handle),own=!track.handle||track.handle.toLowerCase()===at.toLowerCase();
+  scenery(x,1200,675,1500,win?1:.62);
+  // the graph as a few bold hills
+  const v=tame(soften(track.road,8)).v,lo=Math.min(...v),f=curve(v.map(q=>(q-lo)/(1-lo||1))),y=X=>612-clamp(f(X/1200),0,1)*150;
+  for(const[o,col]of[[0,'#8a5e3b'],[46,'#7b5232'],[100,'#694427']]){x.beginPath();x.moveTo(0,675);for(let i=0;i<=1200;i+=4)x.lineTo(i,y(i)+o);x.lineTo(1200,675);x.fillStyle=col;x.fill()}
+  turf(x,0,1200,y,1.15);
+  const cx=clamp(u,.12,.88)*1200,crash=endReason==='crash';
+  // how far they got: a flag at the finish, tyre dots behind the car
+  if(!win){const fx=1150,fy=y(fx);x.strokeStyle=INK;x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(fx,fy);x.lineTo(fx,fy-92);x.stroke();x.fillStyle='#fff';x.lineWidth=5;x.beginPath();x.rect(fx-66,fy-94,64,42);x.fill();x.stroke();x.fillStyle=INK;for(let i=0;i<4;i++)for(let j=0;j<3;j++)if((i+j)%2)x.fillRect(fx-66+i*16,fy-94+j*14,16,14)}
+  x.save();x.translate(cx,y(cx)-(crash?70:62));x.scale(1.7,1.7);x.rotate(crash?2.75:Math.atan((y(cx+50)-y(cx-50))/100));drawCar(x,vehicle(),[8,8],.4);x.restore();
+  if(crash){for(let i=0;i<5;i++){const a=-2.6+i*.52,X=cx+Math.cos(a)*118,Y=y(cx)-70+Math.sin(a)*104;x.save();x.translate(X,Y);x.rotate(a);x.fillStyle='#ffd21f';x.strokeStyle=INK;x.lineWidth=4;x.beginPath();for(let k=0;k<10;k++){const R=k%2?6:14;x.lineTo(Math.cos(k*.628)*R,Math.sin(k*.628)*R)}x.closePath();x.stroke();x.fill();x.restore()}}
+  if(win)for(let i=0;i<70;i++){x.save();x.translate(hash(i)*1200,hash(i+200)*430);x.rotate(hash(i+90)*6);x.fillStyle=['#ffd21f','#e8261c','#1d87e4','#ff7fb0','#fff'][i%5];x.fillRect(-7,-4,14,8);x.restore()}
+  const txt=(t,X,Y,font,col,lw=0,max=9999)=>{let F=font,z=+/(\d+)px/.exec(font)[1],least=z*.62;x.font=F;while(x.measureText(t).width>max&&z>least){z-=2;F=font.replace(/\d+px/,z+'px');x.font=F}let s=t;const cs=[...t];while(x.measureText(s).width>max&&cs.length>1){cs.pop();s=cs.join('').trimEnd()+'…'}if(lw){x.lineJoin='round';x.strokeStyle=INK;x.lineWidth=lw;x.strokeText(s,X,Y)}x.fillStyle=col;x.fillText(s,X,Y);return x.measureText(s).width};
+  // player panel
+  x.fillStyle='rgba(30,20,10,.28)';x.beginPath();x.roundRect(40,46,640,356,34);x.fill();x.fillStyle='#fffdf6';x.strokeStyle=INK;x.lineWidth=8;x.beginPath();x.roundRect(40,36,640,356,34);x.fill();x.stroke();
+  const P=who&&at.toLowerCase()===who.at.toLowerCase()?who:null,ax=122,ay=116,R=56;
+  x.save();x.beginPath();x.arc(ax,ay,R,0,7);x.fillStyle='#8fdcfa';x.fill();x.clip();if(P?.img)x.drawImage(P.img,ax-R,ay-R,R*2,R*2);else{x.translate(ax+10,ay+92);x.scale(2.5,2.5);drawCar(x,1,[8,8],0)}x.restore();x.beginPath();x.arc(ax,ay,R,0,7);x.lineWidth=7;x.strokeStyle=INK;x.stroke();
+  x.textAlign='left';x.textBaseline='alphabetic';const name=P?.name||(at?'@'+at:'Anonymous driver');txt(name,200,P?112:130,'400 46'+DISP+',"Segoe UI Emoji","Apple Color Emoji"',INK,0,452);if(P)txt('@'+P.at,200,152,'800 28'+UI,'#6b5a4d',0,452);
+  const w=txt(p+'%',66,306,'400 132'+DISP,win?'#62c22a':'#ff7a1c',16);x.fillStyle=INK;const L=66+w+26,room=652-L;
+  txt(own?'of my':`of @${track.handle}'s`,L,250,'400 38'+DISP,INK,0,room);txt('flop era survived',L,294,'400 38'+DISP,INK,0,room);
+  const chip=(X,t,col)=>{x.font='400 25'+DISP;const W=x.measureText(t).width+34;x.fillStyle=col;x.beginPath();x.roundRect(X,330,W,42,21);x.fill();x.fillStyle=INK;x.textBaseline='middle';x.fillText(t,X+17,352);x.textBaseline='alphabetic';return X+W+12};
+  let X=chip(66,car.likes.toLocaleString('en-US')+' coins','#ffd83d');X=chip(X,time.toFixed(1)+'s','#a9e6fc');if(track.peak)chip(X,'best day '+fmt(track.peak),'#c9f08a');
+  // title and dare
+  x.textAlign='center';[...'FLOP ERA'].forEach((t,i)=>{const k=i-3.5;x.save();x.translate(938+k*54,122+k*k*2.6);x.rotate(k*.065);txt(t,0,0,'400 84'+DISP,'#fff',20);x.restore()});
+  const say=win?'SURVIVED':endReason==='fuel'?'OUT OF FUEL':'WRECKED';x.save();x.translate(938,246);x.rotate(-.07);x.font='400 50'+DISP;const sw=x.measureText(say).width+64;x.fillStyle=win?'#62c22a':'#e8261c';x.strokeStyle=INK;x.lineWidth=7;x.beginPath();x.roundRect(-sw/2,-42,sw,78,16);x.fill();x.stroke();txt(say,0,16,'400 50'+DISP,'#fff');x.restore();
+  txt('Think you can beat me?',938,346,'400 38'+DISP,'#fff',11);
+  x.textAlign='right';txt('debojyoti10cc.github.io/flop-era',1172,656,'800 22'+UI,'#fff',7);
+  return c;
 }
 const A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const cleanHandle=s=>String(s||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,15);
 function makeLink(){const q=new URLSearchParams({g:track.vals.map(v=>{const n=Math.round(v*3843);return A[n/62|0]+A[n%62]}).join(''),s:survived(),k:time.toFixed(1)});
-  if(track.handle)q.set('h',track.handle);if(track.peak)q.set('p',track.peak);return location.href.split('#')[0]+'#'+q}
+  if(track.handle)q.set('h',track.handle);if(player().toLowerCase()!==track.handle.toLowerCase())q.set('b',player()||'-');if(track.peak)q.set('p',track.peak);return location.href.split('#')[0]+'#'+q}
 function readLink(){const q=new URLSearchParams(location.hash.slice(1)),t=q.get('g');if(!t||t.length<10||t.length>480||t.length%2||/[^0-9A-Za-z]/.test(t))return false;
   const v=[];for(let i=0;i<t.length;i+=2)v.push((A.indexOf(t[i])*62+A.indexOf(t[i+1]))/3843);const m=Math.max(...v);if(m<=0)return false;
-  challenge={vals:v.map(q=>q/m),handle:cleanHandle(q.get('h')),peak:clamp(+q.get('p')||0,0,1e10),pct:clamp(parseInt(q.get('s'))||0,0,100),time:clamp(+q.get('k')||0,0,9999)};
-  $('pitch').textContent=`A friend survived ${challenge.pct}% of ${challenge.handle?'@'+challenge.handle+"'s":'this'} flop era. Can you beat that?`;$('demo').textContent='Take the challenge';$('demo').className='go';
+  challenge={vals:v.map(q=>q/m),handle:cleanHandle(q.get('h')),by:cleanHandle(q.has('b')?q.get('b'):q.get('h')),peak:clamp(+q.get('p')||0,0,1e10),pct:clamp(parseInt(q.get('s'))||0,0,100),time:clamp(+q.get('k')||0,0,9999)};
+  const dare=(name,img)=>{$('pitch').textContent=`${name} survived ${challenge.pct}% of ${!challenge.handle?'this':challenge.by===challenge.handle?'their':'@'+challenge.handle+"'s"} flop era. Can you beat that?`;if(img){const i=new Image();i.src=img.src;i.alt='';$('pitch').prepend(i)}};
+  dare(challenge.by?'@'+challenge.by:'A friend');const now=challenge;person(challenge.by).then(d=>{if(d&&challenge===now)dare(d.name,d.img)});
+  $('demo').textContent='Take the challenge';$('demo').className='go';
   if(state==='demo')attract();return true}
 function parsePeak(s){const m=String(s).trim().replace(/,/g,'').match(/^(\d+(?:\.\d+)?)\s*([kmb]?)$/i);return m?Math.round(m[1]*({k:1e3,m:1e6,b:1e9}[m[2].toLowerCase()]||1)):0}
 
@@ -690,8 +747,19 @@ addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over'
 if(matchMedia('(pointer:coarse)').matches){$('how').textContent='Tap to choose it from your photos';$('keys').textContent='Land tricks to fill your boost. In the air, the pedals tilt the car.'}
 $('demo').onclick=()=>challenge?start(challenge.vals,challenge.handle,challenge.peak):start(DEMO,'',48000);
 $('race').onclick=()=>{if(!traced)return;const p=$('peak').value.trim(),n=parsePeak(p);if(p&&!n){$('formMsg').textContent='Write impressions as a number, like 48000 or 48K.';$('peak').focus();return}challenge=null;start(traced.vals,cleanHandle($('handle').value),n)};
+let typing=0;$('handle').oninput=()=>{clearTimeout(typing);typing=setTimeout(meet,800)};$('handle').onchange=()=>{clearTimeout(typing);meet()};
 const home=()=>{attract();show('home')};$('back').onclick=home;$('newshot').onclick=home;
 $('again').onclick=()=>{reset();show('hud');$('again').blur()};
+// X's post link can carry words and a link but never a picture, so the card goes through the share sheet or the clipboard.
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+$('post').onclick=async()=>{
+  const p=survived(),own=!track.handle||track.handle.toLowerCase()===player().toLowerCase(),text=`${p===100?'I survived':'I only survived '+p+'% of'} ${own?'my':'@'+track.handle+"'s"} flop era. My impressions graph is a hill climb game now. Beat me:`.replace('My impressions graph is',own?'My impressions graph is':'Their impressions graph is'),link=makeLink(),f=shotFile;
+  if(TOUCH&&f&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:text+' '+link});return}catch(e){if(e.name==='AbortError')return}}
+  let copied=false;if(f)try{await navigator.clipboard.write([new ClipboardItem({'image/png':f})]);copied=true}catch{}
+  const url='https://x.com/intent/post?'+new URLSearchParams({text,url:link}),w=open(url,'_blank','width=640,height=760');if(w)w.opener=null;
+  $('overMsg').textContent=copied?'Card copied. Click in the post and press Ctrl+V (Cmd+V on Mac) to add it.':"Couldn't copy the card. Use Save card, then add it to the post.";
+  if(!w){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=' Open the post';a.style.color='#fff';$('overMsg').append(a)}
+};
 $('save').onclick=()=>{const a=document.createElement('a');a.href=$('card').src;a.download='flop-era.png';a.click()};
 $('link').onclick=async()=>{const l=makeLink();try{await navigator.clipboard.writeText(l);$('overMsg').textContent='Link copied. It opens this exact road.'}catch{$('overMsg').textContent=l}};
 $('pauseBtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('restart').onclick=()=>{reset();show('hud');document.activeElement?.blur()};$('quit').onclick=home;

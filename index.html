@@ -67,7 +67,8 @@ button.plain{background:none;border:0;box-shadow:none;color:inherit;text-decorat
 .err{font-weight:800;color:#b3140f}.err:not(:empty){margin-top:10px}
 #demo{width:100%;margin-top:10px}#demo:not(.go){background:var(--soft);color:var(--t)}
 
-#check,#over,#pause{background:rgba(12,32,46,.62);display:grid;place-items:safe center;padding:20px 16px}
+#paste .panel{display:grid;gap:12px;text-align:center}#pasteCard{width:100%;border-radius:12px;box-shadow:0 0 0 1px var(--l)}#pasteHow{color:var(--m)}#pasteHow kbd{font:900 15px var(--ui);color:var(--t);background:var(--soft);border:1px solid var(--l);border-bottom-width:3px;border-radius:7px;padding:2px 8px}
+#check,#over,#pause,#paste{background:rgba(12,32,46,.62);display:grid;place-items:safe center;padding:20px 16px}
 .sheet{padding:clamp(18px,2.6vw,30px);width:min(1020px,100%);display:grid;gap:22px 32px;grid-template-columns:minmax(0,1.35fr) minmax(270px,1fr);align-items:start}
 .shotbox{background:var(--soft);border-radius:16px;padding:12px;display:grid;place-items:center}
 #shot{max-width:100%;max-height:min(58vh,560px);border-radius:8px;cursor:crosshair;touch-action:none;display:block}
@@ -181,6 +182,8 @@ transform-origin:50% 100%;transition:transform .07s}
     <p id="overMsg" role="status"></p>
   </div>
 </section>
+
+<section class="screen" id="paste" role="dialog" aria-modal="true" aria-labelledby="pasteHead" hidden><div class="panel"><h2 id="pasteHead"></h2><img id="pasteCard" alt=""><p id="pasteHow"></p><button id="openX" class="go x">Open X</button><button id="pasteBack" class="plain">Back</button></div></section>
 
 <script>
 'use strict';
@@ -670,14 +673,14 @@ function pause(on){if(state!==(on?'run':'paused'))return;state=on?'paused':'run'
 
 /* ================= X profile =================
    Only the typed @ is sent, to a public lookup service. No login, no key. */
-const PEOPLE=new Map(),photo=u=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);setTimeout(()=>ok(null),8000);i.src=u});
+const PEOPLE=new Map(),photo=u=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);setTimeout(()=>ok(null),5000);i.src=u});
 function person(at){
   if(!at)return Promise.resolve(null);const k=at.toLowerCase();
   if(!PEOPLE.has(k))PEOPLE.set(k,(async()=>{
-    const ask=async(u,pick)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const q=await fetch(u+at,{signal:c.signal});return q.ok?pick(await q.json()):null}catch{return null}finally{clearTimeout(t)}};
+    const ask=async(u,pick)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),3500);try{const q=await fetch(u+at,{signal:c.signal});return q.ok?pick(await q.json()):null}catch{return null}finally{clearTimeout(t)}};
     const both=()=>Promise.any([ask('https://api.fxtwitter.com/',j=>j.user&&{name:j.user.name,at:j.user.screen_name,pic:j.user.avatar_url}),ask('https://api.vxtwitter.com/',j=>j.screen_name&&{name:j.name,at:j.screen_name,pic:j.profile_image_url})].map(q=>q.then(v=>v||Promise.reject()))).catch(()=>null);
     // These free services hiccup, so ask both, try twice, and keep a separate source for the photo.
-    const spare=photo('https://unavatar.io/x/'+at+'?fallback=false');let d=await both();if(!d){await new Promise(q=>setTimeout(q,700));d=await both()}
+    const spare=photo('https://unavatar.io/x/'+at+'?fallback=false');let d=await both();if(!d&&!await spare){await new Promise(q=>setTimeout(q,700));d=await both()}
     const pic=/^https:\/\/pbs\.twimg\.com\//.test(d?.pic||'')?d.pic:'',img=pic&&(await photo(pic.replace(/_normal(?=\.\w+$)/,'_400x400'))||await photo(pic))||await spare;
     if(!d||!img)PEOPLE.delete(k);if(!d&&!img)return null;
     return{name:String(d?.name||'@'+at).slice(0,50),at:cleanHandle(d?.at)||at,img};
@@ -699,7 +702,7 @@ function results(){
   $('verdict').textContent=endReason==='win'?'You survived the flop era':endReason==='fuel'?'Nobody replied. Out of fuel.':'The algorithm got you';
   showCard();
   const won=challenge&&(p>challenge.pct||p===100&&challenge.pct===100&&time<challenge.time);
-  $('overMsg').textContent=!challenge?(TOUCH?'':'Post on X copies this card, so you can paste it into the post.'):won?'You beat the challenge. Send it back.':'Still to beat: '+challenge.pct+'%'+(challenge.pct===100?' in '+challenge.time.toFixed(1)+'s':'');
+  $('overMsg').textContent=!challenge?(TOUCH?'':'Post on X copies this card for you to paste into the post.'):won?'You beat the challenge. Send it back.':'Still to beat: '+challenge.pct+'%'+(challenge.pct===100?' in '+challenge.time.toFixed(1)+'s':'');
   show('over');$('again').focus({preventScroll:true});
 }
 let shotFile=null,shotBlob=null;
@@ -765,10 +768,13 @@ $('post').onclick=async()=>{
   const p=survived(),own=!track.handle||track.handle.toLowerCase()===player().toLowerCase(),text=`${p===100?'I survived':'I only survived '+p+'% of'} ${own?'my':'@'+track.handle+"'s"} flop era. My impressions graph is a hill climb game now. Beat me:`.replace('My impressions graph is',own?'My impressions graph is':'Their impressions graph is'),link=makeLink(),f=shotFile;
   if(TOUCH&&f&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:text+' '+link});return}catch(e){if(e.name==='AbortError')return}}
   let copied=false;try{await navigator.clipboard.write([new ClipboardItem({'image/png':f||shotBlob})]);copied=true}catch{}
-  const url='https://x.com/intent/post?'+new URLSearchParams({text,url:link}),w=open(url,'_blank','width=640,height=760');if(w)w.opener=null;
-  $('overMsg').textContent=copied?'Card copied. Click in the post and press Ctrl+V (Cmd+V on Mac) to add it.':"Couldn't copy the card. Use Save image, then add it to the post.";
-  if(!w){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=' Open the post';$('overMsg').append(a)}
+  postUrl='https://x.com/intent/post?'+new URLSearchParams({text,url:link});
+  const mac=/Mac|iPhone|iPad/.test(navigator.platform);$('pasteCard').src=$('card').src;$('pasteHead').textContent=copied?'Your card is copied':'Add your card to the post';
+  $('pasteHow').innerHTML=copied?(TOUCH?'In the post, press and hold, then tap Paste. Without this, X shows the general game picture.':`In the post, press <kbd>${mac?'Cmd':'Ctrl'}</kbd> <kbd>V</kbd> to add it. Without this, X shows the general game picture.`):'Your browser blocked copying. Go back, use Save image, then attach it to the post.';
+  $('paste').hidden=false;$('openX').focus();
 };
+let postUrl='';const pasteOff=()=>{$('paste').hidden=true;$('post').focus()};$('pasteBack').onclick=pasteOff;$('paste').onkeydown=e=>{if(e.key==='Escape')pasteOff()};
+$('openX').onclick=()=>{const w=open(postUrl,'_blank','width=640,height=760');if(w){w.opener=null;return}location.href=postUrl};
 $('save').onclick=()=>{const a=document.createElement('a');a.href=$('card').src;a.download='flop-era.png';a.click()};
 $('link').onclick=async()=>{const l=makeLink();try{await navigator.clipboard.writeText(l);$('overMsg').textContent='Link copied. It opens this exact road.'}catch{$('overMsg').textContent=l}};
 $('pauseBtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('restart').onclick=()=>{reset();show('hud');document.activeElement?.blur()};$('quit').onclick=home;

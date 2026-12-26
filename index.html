@@ -389,7 +389,7 @@ function retrace(){
   requestAnimationFrame(()=>{const w=m.clientWidth,h=m.clientHeight;if(!w)return;m.width=w*d;m.height=h*d;const c=m.getContext('2d');c.scale(d,d);
     if(traced)silhouette(c,buildTrack(traced.vals,'',0),w,h);else{c.fillStyle='#d3e6ee';c.fillRect(0,0,w,h)}});
   if(!traced){$('facts').textContent='No graph found there. Drag a box around just the graph.';return}
-  const t=buildTrack(traced.vals,'',0),f=t.flops.reduce((s,q)=>s+q[1]-q[0],0)/(t.end-LEAD);
+  const t=buildTrack(traced.vals,'',0),f=traced.vals.filter(v=>v<.17).length/traced.vals.length;
   $('facts').textContent=(traced.kind==='bars'?traced.vals.length+' days':traced.vals.length+' points')+' traced. '+(f>.04?`You spent ${Math.round(f*100)}% of it in your flop era.`:'No real flop era. Show-off.')+(t.tamed?' Your giant spike is trimmed on the road so the other days count too.':'');
 }
 function silhouette(c,t,w,h){const Y=x=>h-14-height(LEAD+x/w*(t.end-LEAD),t)/t.amp*(h-32);c.fillStyle='#a9e6fc';c.fillRect(0,0,w,h);c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x++)c.lineTo(x,Y(x));c.lineTo(w,h);c.fillStyle='#8a5e3b';c.fill();turf(c,0,w,Y,.38)}

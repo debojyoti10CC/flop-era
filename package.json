@@ -1,0 +1,7 @@
+{
+  "name": "flop-era",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": { "@napi-rs/canvas": "1.2.1" }
+}

@@ -1,0 +1,7 @@
+{
+  "cleanUrls": false,
+  "rewrites": [{ "source": "/s", "destination": "/api/share" }],
+  "functions": {
+    "api/card.js": { "maxDuration": 15, "includeFiles": "{index.html,fonts/*}" }
+  }
+}

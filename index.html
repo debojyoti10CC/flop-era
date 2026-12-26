@@ -67,8 +67,7 @@ button.plain{background:none;border:0;box-shadow:none;color:inherit;text-decorat
 .err{font-weight:800;color:#b3140f}.err:not(:empty){margin-top:10px}
 #demo{width:100%;margin-top:10px}#demo:not(.go){background:var(--soft);color:var(--t)}
 
-#paste .panel{display:grid;gap:12px;text-align:center}#pasteCard{width:100%;border-radius:12px;box-shadow:0 0 0 1px var(--l)}#pasteHow{color:var(--m)}#pasteHow kbd{font:900 15px var(--ui);color:var(--t);background:var(--soft);border:1px solid var(--l);border-bottom-width:3px;border-radius:7px;padding:2px 8px}
-#check,#over,#pause,#paste{background:rgba(12,32,46,.62);display:grid;place-items:safe center;padding:20px 16px}
+#check,#over,#pause{background:rgba(12,32,46,.62);display:grid;place-items:safe center;padding:20px 16px}
 .sheet{padding:clamp(18px,2.6vw,30px);width:min(1020px,100%);display:grid;gap:22px 32px;grid-template-columns:minmax(0,1.35fr) minmax(270px,1fr);align-items:start}
 .shotbox{background:var(--soft);border-radius:16px;padding:12px;display:grid;place-items:center}
 #shot{max-width:100%;max-height:min(58vh,560px);border-radius:8px;cursor:crosshair;touch-action:none;display:block}
@@ -182,8 +181,6 @@ transform-origin:50% 100%;transition:transform .07s}
     <p id="overMsg" role="status"></p>
   </div>
 </section>
-
-<section class="screen" id="paste" role="dialog" aria-modal="true" aria-labelledby="pasteHead" hidden><div class="panel"><h2 id="pasteHead"></h2><img id="pasteCard" alt=""><p id="pasteHow"></p><button id="openX" class="go x">Open X</button><button id="pasteBack" class="plain">Back</button></div></section>
 
 <script>
 'use strict';
@@ -484,7 +481,8 @@ let ac;function beep(f,d,type='square'){if(state==='demo')return;try{ac=ac||new 
 
 /* ================= drawing =================
    Classic cartoon hill climb. Weather and grass follow your numbers. */
-const cv=$('game'),g=cv.getContext('2d'),INK='#2b1a10';let vw=1,vh=1,Z=1;
+const INK='#2b1a10';
+const cv=$('game'),g=cv.getContext('2d');let vw=1,vh=1,Z=1;
 function size(){const d=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;g.setTransform(d,0,0,d,0,0);Z=clamp(Math.min(vh/640,vw/760),.7,1.5)}
 const DISP='px "Lilita One","Arial Black",Impact,sans-serif',UI='px "Nunito","Trebuchet MS",sans-serif';
 //          sky top   sky low   sun       far       middle    near
@@ -702,15 +700,16 @@ function results(){
   $('verdict').textContent=endReason==='win'?'You survived the flop era':endReason==='fuel'?'Nobody replied. Out of fuel.':'The algorithm got you';
   showCard();
   const won=challenge&&(p>challenge.pct||p===100&&challenge.pct===100&&time<challenge.time);
-  $('overMsg').textContent=!challenge?(TOUCH?'':'Post on X copies this card for you to paste into the post.'):won?'You beat the challenge. Send it back.':'Still to beat: '+challenge.pct+'%'+(challenge.pct===100?' in '+challenge.time.toFixed(1)+'s':'');
+  $('overMsg').textContent=!challenge?'Your card shows up in the post by itself.':won?'You beat the challenge. Send it back.':'Still to beat: '+challenge.pct+'%'+(challenge.pct===100?' in '+challenge.time.toFixed(1)+'s':'');
   show('over');$('again').focus({preventScroll:true});
 }
-let shotFile=null,shotBlob=null;
-function showCard(){const c=makeCard(survived());$('card').src=c.toDataURL('image/png');$('card').alt=`Result card: ${survived()}% survived, ${car.likes} coins`;shotFile=null;shotBlob=new Promise(ok=>c.toBlob(b=>{if(b)shotFile=new File([b],'flop-era.png',{type:'image/png'});ok(b)},'image/png'))}
-function makeCard(p){
-  const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d'),win=endReason==='win',u=clamp(p/100,0,1),at=player()||(challenge?'':track.handle),own=!track.handle||track.handle.toLowerCase()===at.toLowerCase();
+const SITE=(location.host+location.pathname).replace(/\/(index\.html)?$/,'');
+function showCard(){const c=makeCard(survived());$('card').src=c.toDataURL('image/png');$('card').alt=`Result card: ${survived()}% survived, ${car.likes} coins`;}
+// `link` draws the version X shows under a post: a little wider, because X trims pictures, and with the bottom left clear for X's own label.
+function makeCard(p,link=false){
+  const c=document.createElement('canvas');c.width=link?1286:1200;c.height=675;const x=c.getContext('2d'),win=endReason==='win',u=clamp(p/100,0,1),at=player()||(challenge?'':track.handle),own=!track.handle||track.handle.toLowerCase()===at.toLowerCase();
   const crash=endReason==='crash',T='#14212b',M='#566673',NU='px "Nunito","Trebuchet MS","Segoe UI","Segoe UI Emoji","Apple Color Emoji",sans-serif';
-  x.fillStyle='#fff';x.fillRect(0,0,1200,675);x.textBaseline='alphabetic';
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,675);if(link)x.translate(43,0);x.textBaseline='alphabetic';
   // write text, shrinking it to fit before cutting it short
   const txt=(t,X,Y,wt,z,col,max=9999)=>{const least=z*.62;x.font=wt+' '+z+NU;while(x.measureText(t).width>max&&z>least)x.font=wt+' '+(z-=2)+NU;let s=t;const cs=[...t];while(x.measureText(s).width>max&&cs.length>1){cs.pop();s=cs.join('').trimEnd()+'…'}x.fillStyle=col;x.fillText(s,X,Y);return x.measureText(s).width};
   // who drove
@@ -732,13 +731,15 @@ function makeCard(p){
   if(!win){const fx=bw-34,fy=y(fx);x.strokeStyle=T;x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(fx,fy);x.lineTo(fx,fy-70);x.stroke();for(let i=0;i<4;i++)for(let j=0;j<3;j++){x.fillStyle=(i+j)%2?T:'#fff';x.fillRect(fx-51+i*12,fy-71+j*11,12,11)}}
   const cx=clamp(u,.08,.9)*bw;x.save();x.translate(cx,y(cx)-(crash?48:44));x.scale(1.2,1.2);x.rotate(crash?2.75:Math.atan((y(cx+40)-y(cx-40))/80));drawCar(x,vehicle(),[8,8],.4);x.restore();x.restore();
   // the dare
-  txt('Think you can beat me?',48,641,900,30,T);x.textAlign='right';txt('debojyoti10cc.github.io/flop-era',1152,640,700,24,M);
+  if(link){x.textAlign='right';txt('Think you can beat me?',1152,641,900,30,T)}else{txt('Think you can beat me?',48,641,900,30,T);x.textAlign='right';txt(SITE,1152,640,700,24,M)}
   return c;
 }
 const A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const cleanHandle=s=>String(s||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,15);
-function makeLink(){const q=new URLSearchParams({g:track.vals.map(v=>{const n=Math.round(v*3843);return A[n/62|0]+A[n%62]}).join(''),s:survived(),k:time.toFixed(1)});
-  if(track.handle)q.set('h',track.handle);if(player().toLowerCase()!==track.handle.toLowerCase())q.set('b',player()||'-');if(track.peak)q.set('p',track.peak);return location.href.split('#')[0]+'#'+q}
+function makeLink(){const q=new URLSearchParams({g:track.vals.map(v=>{const n=Math.round(v*3843);return A[n/62|0]+A[n%62]}).join(''),s:survived(),k:time.toFixed(1),c:car.likes,e:endReason[0]||'c'});
+  if(track.handle)q.set('h',track.handle);if(player().toLowerCase()!==track.handle.toLowerCase())q.set('b',player()||'-');if(track.peak)q.set('p',track.peak);return location.origin+'/s?'+q}
+// Ask for the card once now, so it is already drawn when X comes to fetch it.
+const warm=l=>{new Image().src=l.replace('/s?','/api/card?')};
 function readLink(){const q=new URLSearchParams(location.hash.slice(1)),t=q.get('g');if(!t||t.length<10||t.length>480||t.length%2||/[^0-9A-Za-z]/.test(t))return false;
   const v=[];for(let i=0;i<t.length;i+=2)v.push((A.indexOf(t[i])*62+A.indexOf(t[i+1]))/3843);const m=Math.max(...v);if(m<=0)return false;
   challenge={vals:v.map(q=>q/m),handle:cleanHandle(q.get('h')),by:cleanHandle(q.has('b')?q.get('b'):q.get('h')),peak:clamp(+q.get('p')||0,0,1e10),pct:clamp(parseInt(q.get('s'))||0,0,100),time:clamp(+q.get('k')||0,0,9999)};
@@ -762,21 +763,13 @@ $('race').onclick=()=>{if(!traced)return;const p=$('peak').value.trim(),n=parseP
 let typing=0;$('handle').oninput=()=>{clearTimeout(typing);typing=setTimeout(meet,800)};$('handle').onchange=()=>{clearTimeout(typing);meet()};
 const home=()=>{attract();show('home')};$('back').onclick=home;$('newshot').onclick=home;
 $('again').onclick=()=>{reset();show('hud');$('again').blur()};
-// X's post link can carry words and a link but never a picture, so the card goes through the share sheet or the clipboard.
-const TOUCH=matchMedia('(pointer:coarse)').matches;
-$('post').onclick=async()=>{
-  const p=survived(),own=!track.handle||track.handle.toLowerCase()===player().toLowerCase(),text=`${p===100?'I survived':'I only survived '+p+'% of'} ${own?'my':'@'+track.handle+"'s"} flop era. My impressions graph is a hill climb game now. Beat me:`.replace('My impressions graph is',own?'My impressions graph is':'Their impressions graph is'),link=makeLink(),f=shotFile;
-  if(TOUCH&&f&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:text+' '+link});return}catch(e){if(e.name==='AbortError')return}}
-  let copied=false;try{await navigator.clipboard.write([new ClipboardItem({'image/png':f||shotBlob})]);copied=true}catch{}
-  postUrl='https://x.com/intent/post?'+new URLSearchParams({text,url:link});
-  const mac=/Mac|iPhone|iPad/.test(navigator.platform);$('pasteCard').src=$('card').src;$('pasteHead').textContent=copied?'Your card is copied':'Add your card to the post';
-  $('pasteHow').innerHTML=copied?(TOUCH?'In the post, press and hold, then tap Paste. Without this, X shows the general game picture.':`In the post, press <kbd>${mac?'Cmd':'Ctrl'}</kbd> <kbd>V</kbd> to add it. Without this, X shows the general game picture.`):'Your browser blocked copying. Go back, use Save image, then attach it to the post.';
-  $('paste').hidden=false;$('openX').focus();
+// The link has its own preview picture (see api/), so the player's card shows up in the post by itself.
+$('post').onclick=()=>{
+  const p=survived(),own=!track.handle||track.handle.toLowerCase()===player().toLowerCase(),text=`${p===100?'I survived':'I only survived '+p+'% of'} ${own?'my':'@'+track.handle+"'s"} flop era. My impressions graph is a hill climb game now. Beat me:`.replace('My impressions graph is',own?'My impressions graph is':'Their impressions graph is'),link=makeLink(),url='https://x.com/intent/post?'+new URLSearchParams({text,url:link});
+  warm(link);const w=open(url,'_blank','width=640,height=760');if(w)w.opener=null;else location.href=url;
 };
-let postUrl='';const pasteOff=()=>{$('paste').hidden=true;$('post').focus()};$('pasteBack').onclick=pasteOff;$('paste').onkeydown=e=>{if(e.key==='Escape')pasteOff()};
-$('openX').onclick=()=>{const w=open(postUrl,'_blank','width=640,height=760');if(w){w.opener=null;return}location.href=postUrl};
 $('save').onclick=()=>{const a=document.createElement('a');a.href=$('card').src;a.download='flop-era.png';a.click()};
-$('link').onclick=async()=>{const l=makeLink();try{await navigator.clipboard.writeText(l);$('overMsg').textContent='Link copied. It opens this exact road.'}catch{$('overMsg').textContent=l}};
+$('link').onclick=async()=>{const l=makeLink();warm(l);try{await navigator.clipboard.writeText(l);$('overMsg').textContent='Link copied. It shows your card and opens this exact road.'}catch{$('overMsg').textContent=l}};
 $('pauseBtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('restart').onclick=()=>{reset();show('hud');document.activeElement?.blur()};$('quit').onclick=home;
 const key=(e,d)=>{if(d&&!e.repeat&&(e.code==='Escape'||e.code==='KeyP'))return pause(state==='run');if(state!=='run')return;if(['ArrowRight','KeyD','ArrowUp','KeyW'].includes(e.code))gas=d;else if(['ArrowLeft','KeyA','ArrowDown','KeyS'].includes(e.code))brk=d;else if(['Space','ShiftLeft','ShiftRight','KeyX'].includes(e.code))nos=d;else return;e.preventDefault()};
 addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));addEventListener('blur',()=>{if(state==='run')gas=brk=nos=false});

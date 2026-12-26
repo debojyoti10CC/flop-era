@@ -219,11 +219,23 @@ function useImage(im){
   const c=img.getContext('2d',{willReadFrequently:true});c.imageSmoothingQuality='high';c.drawImage(im,0,0,W,H);px=c.getImageData(0,0,W,H).data;
   $('homeMsg').textContent=$('formMsg').textContent='';autoFind();retrace();show('check');
 }
+// The same page drawn as lines: take the long blue strokes and leave out the blue axis labels beside them.
+function pairedLines(){
+  const K=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const R=px[i*4],G=px[i*4+1],B=px[i*4+2],m=Math.max(R,G,B);if(m-Math.min(R,G,B)<44)continue;const q=hue([R,G,B]);K[i]=q>192&&q<216?1:q>142&&q<176?2:0}
+  const found=[null,[],[]],stack=[];for(let i=0;i<W*H;i++){const k=K[i];if(k!==1&&k!==2)continue;let x0=W,x1=0,y0=H,y1=0,n=0;K[i]=0;stack.push(i);
+    while(stack.length){const j=stack.pop(),x=j%W,y=j/W|0;n++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const X=x+a,Y=y+b;if(X>=0&&X<W&&Y>=0&&Y<H&&K[Y*W+X]===k){K[Y*W+X]=0;stack.push(Y*W+X)}}}
+    if(x1-x0>W*.02&&n<(x1-x0)*(y1-y0+1)*.8)found[k].push([x0,x1,y0,y1])}
+  const join=q=>{if(!q.length)return null;q.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));const r=q[0].slice();for(let n=0;n<3;n++)for(const c of q)if(c[0]<r[1]+W*.04&&c[1]>r[0]-W*.04&&c[2]<r[3]+H*.05&&c[3]>r[2]-H*.05){r[0]=Math.min(r[0],c[0]);r[1]=Math.max(r[1],c[1]);r[2]=Math.min(r[2],c[2]);r[3]=Math.max(r[3],c[3])}return r};
+  const b=join(found[1]),g=join(found[2]);if(!b||!g||b[1]-b[0]<W*.35||b[3]-b[2]<8||Math.abs(b[0]-g[0])>W*.03||Math.abs(b[1]-g[1])>W*.03)return null;
+  return{x:b[0],y:Math.max(0,b[2]-2),w:b[1]-b[0]+1,h:Math.min(H,b[3]+3)-Math.max(0,b[2]-2)};
+}
 // Find the most chart-like patch of one colour: wide, reasonably tall, and separate from buttons and links.
 function autoFind(){
   const q=Math.max(1,Math.ceil(W/650)),w=Math.floor(W/q),h=Math.floor(H/q),all=[];
   for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)all.push(at(x*q,y*q));
   bg=common(all);
+  const two=paired({x:0,y:0,w:W,h:H});if(two){rect=two.rect;color=two.color;return}
+  const lines=pairedLines();if(lines){rect=lines;const cs=[];for(let y=rect.y;y<rect.y+rect.h;y++)for(let x=rect.x;x<rect.x+rect.w;x+=2){const c=at(x,y);if(sat(c)>50&&xBlue(c))cs.push(c)}const far=pct(cs.map(c=>diff(c,bg)),.9)*.9,top=cs.filter(c=>diff(c,bg)>=far);color=[0,1,2].map(j=>median(top.map(c=>c[j])));return}
   const bins=Array.from({length:24},()=>[]);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let c=at(x*q,y*q);if(q>1){const d=at(x*q,y*q+(q>>1));if(diff(d,bg)>diff(c,bg))c=d}
     if(sat(c)>60&&diff(c,bg)>60)bins[Math.floor(hue(c)/15)%24].push(y*w+x)}
@@ -258,7 +270,33 @@ function autoFind(){
   }else{rect={x:W*.08|0,y:H*.2|0,w:W*.84|0,h:H*.6|0};color=bg[0]+bg[1]+bg[2]<380?[235,235,235]:[30,30,30]}
 }
 
+// X's analytics page draws impressions (blue) next to engagements (green), one pair a day, with blue axis labels.
+// Read only the blue bars that stand on the zero line, day by day.
+const xBlue=c=>{const h=hue(c);return h>192&&h<216};
+function paired(r){
+  const ax=Math.max(0,r.x|0),bx=Math.min(W,Math.ceil(r.x+r.w)),ay=Math.max(0,r.y|0),by=Math.min(H,Math.ceil(r.y+r.h)),w=bx-ax,h=by-ay;if(w<120||h<20)return null;
+  const K=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y+ay)*W+x+ax)*4,R=px[i],G=px[i+1],B=px[i+2],m=Math.max(R,G,B);if(m-Math.min(R,G,B)<44)continue;const q=hue([R,G,B]);K[y*w+x]=q>192&&q<216?1:q>142&&q<176?2:0}
+  // the zero line is where most blue columns end
+  const ends=[null,[],[]];for(const k of[1,2])for(let y=0;y<h;y++)ends[k].push([]);for(let x=0;x<w;x++)for(let y=0;y<h;y++){const k=K[y*w+x];if(k&&(y===h-1||K[(y+1)*w+x]!==k))ends[k][y].push(x)}
+  const near=(k,y)=>{const o=new Uint8Array(w);for(let j=y-2;j<=y+2;j++)for(const x of ends[k][j]||[])o[x]=1;return groups(o,1)};
+  let best=null;for(let y=0;y<h;y++){if(ends[1][y].length<5)continue;const b=near(1,y),g=near(2,y);if(b.length<7||g.length<6)continue;const score=(b[b.length-1][1]-b[0][0])*(1+ends[1][y].length/w);if(!best||score>best.score)best={score,y,b,g}}
+  if(!best)return null;
+  const mid=q=>q.map(s=>(s[0]+s[1]+1)/2),wide=q=>median(q.map(s=>s[1]-s[0]+1));
+  // days are evenly spaced: fit the spacing, dropping anything (like the "0" label) that is off the beat
+  const fit=c=>{let p=median(c.slice(1).map((v,i)=>v-c[i])),a=c[c.length>>1];for(let n=0;n<6;n++){let sx=0,sy=0,xx=0,xy=0,m=0;const reach=[8,16,40,1e9,1e9,1e9][n];for(const v of c){const k=Math.round((v-a)/p);if(Math.abs(k)>reach||Math.abs((v-a)/p-k)>.22)continue;m++;sx+=k;sy+=v;xx+=k*k;xy+=k*v}const d=m*xx-sx*sx;if(m<5||!d)return null;const np=(m*xy-sx*sy)/d;a=(sy-np*sx)/m;p=np}
+    const ks=c.map(v=>[Math.round((v-a)/p),Math.abs((v-a)/p-Math.round((v-a)/p))]).filter(q=>q[1]<.22).map(q=>q[0]);return ks.length<c.length*.75?null:{a,p,lo:Math.min(...ks),hi:Math.max(...ks)}};
+  const fb=fit(mid(best.b)),fg=fit(mid(best.g));if(!fb||!fg||Math.abs(fb.p/fg.p-1)>.04||fb.p<3)return null;
+  let shift=(fg.a-fb.a)/fb.p;shift-=Math.floor(shift);const at0=Math.round((fg.a-fb.a)/fb.p-shift),edge=(u,v,out)=>Math.abs(u-v)<3?(out>0?Math.min(u,v):Math.max(u,v)):(out>0?Math.max(u,v):Math.min(u,v)),lo=edge(fb.lo,fg.lo+at0,-1),hi=edge(fb.hi,fg.hi+at0,1),n=hi-lo+1;if(n<7||n>400)return null;
+  const blues=[],back=[];for(let y=Math.max(0,best.y-h);y<=best.y;y+=2)for(let x=best.b[0][0];x<best.b[best.b.length-1][1];x++){const c=at(x+ax,y+ay);if(K[y*w+x]===1)blues.push(c);else if(sat(c)<40)back.push(c)}
+  if(blues.length<5||back.length<40)return null;const B=common(back),far=pct(blues.map(c=>diff(c,B)),.9)*.92,top=blues.filter(c=>diff(c,B)>=far),col=[0,1,2].map(j=>median(top.map(c=>c[j]))),dir=col.map((v,i)=>v-B[i]),len=dir.reduce((s,v)=>s+v*v,0);
+  const ink=(x,y)=>{const c=at(x+ax,y+ay),t=c.reduce((s,v,i)=>s+(v-B[i])*dir[i],0)/len;return t>.12&&Math.hypot(...c.map((v,i)=>v-B[i]-t*dir[i]))<12+t*46?Math.min(1,t):0};
+  const half=wide(best.b)/2+.5,rows=[];for(let k=lo;k<=hi;k++){const c=fb.a+fb.p*k;let m=[0,0];for(let x=Math.max(0,Math.floor(c-half));x<=Math.min(w-1,Math.ceil(c+half)-1);x++){let s=0,pk=0,miss=0;for(let y=Math.min(h-1,best.y+1);y>=0;y--){const t=ink(x,y);if(t<.12){if(y<best.y-1&&++miss>1)break;continue}s+=t;pk=Math.max(pk,t)}if(s>m[0])m=[s,pk]}rows.push([c,...m])}
+  const peaks=rows.filter(q=>q[1]>5).map(q=>q[2]),full=peaks.length?median(peaks):1,v=rows.map(q=>q[1]/full),pts=rows.map((q,i)=>[ax+q[0],ay+best.y+1-v[i]]),m=Math.max(...v);if(m<6)return null;
+  const x0=Math.max(0,pts[0][0]-fb.p*.5),x1=Math.min(W,pts[n-1][0]+fb.p),y0=Math.max(0,ay+best.y-m-4);return{v,pts,color:col,rect:{x:x0|0,y:y0|0,w:Math.ceil(x1-x0),h:Math.ceil(ay+best.y+4-y0)}};
+}
+
 function trace(){
+  if(xBlue(color)&&sat(color)>50){const t=paired(rect);if(t)return pack(t.v,t.pts,'bars')}
   const x0=rect.x,x1=Math.min(W,rect.x+rect.w),y0=rect.y,y1=Math.min(H,rect.y+rect.h),cw=x1-x0,ch=y1-y0,vivid=sat(color)>50;
   if(cw<20||ch<8)return null;
   // Background right behind the graph (cards are often a different shade from the page).
